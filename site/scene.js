@@ -1,147 +1,337 @@
-const hero = $('.hero'),
+const stage = $('#stage'),
   world = $('#world'),
   walker = $('#walker');
-const explore = $('#explore'),
-  guide = $('#guide');
-let exploring = false,
-  position = 0.59,
-  destination = 0.59,
-  camera = 0,
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const worldSize = { w: 1536, h: 1024 };
+const player = { x: 778, y: 552 };
+const camera = { x: 0, y: 0, scale: 1 };
+let nearby,
+  currentArea,
+  routePoints = [],
   frame = 0,
-  last = 0;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-const held = new Set();
-const keys = { arrowleft: -1, a: -1, arrowright: 1, d: 1 };
-let nearest = places[0];
-$('#landmarks').innerHTML = places
-  .map(
-    (p) =>
-      `<a class="landmark" href="#${p.id}" style="left:${p.x * 100}%;top:${p.y}%">${icon('pin')}${p.name}</a>`
-  )
-  .join('');
-function draw(snap = false) {
-  if (!exploring) return;
-  const width = world.offsetWidth;
-  const target = Math.min(
-    width - hero.clientWidth,
-    Math.max(0, position * width - hero.clientWidth / 2)
-  );
-  camera = snap || reduced.matches ? target : camera + (target - camera) * 0.22;
-  world.style.transform = `translateX(${-camera}px)`;
-  walker.style.left = `${position * 100}%`;
-  nearest = places.reduce((a, b) =>
-    Math.abs(a.x - position) < Math.abs(b.x - position) ? a : b
-  );
-  $('#nearby').textContent = `最近地標　${nearest.name} · ${nearest.use}`;
-  $('#landmarks')
-    .querySelectorAll('a')
-    .forEach((a) => a.classList.toggle('current', a.hash === '#' + nearest.id));
-  return Math.abs(target - camera) > 0.5;
+  last = 0,
+  walkingDistance = 0,
+  facing = 'down',
+  lastPose = '';
+const heldKeys = new Set(),
+  touches = new Map();
+const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const movementKeys = {
+  w: 'up',
+  arrowup: 'up',
+  s: 'down',
+  arrowdown: 'down',
+  a: 'left',
+  arrowleft: 'left',
+  d: 'right',
+  arrowright: 'right'
+};
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const objects = {
+  stars: [784, 377, 78, 67],
+  meals: [305, 345, 183, 112],
+  diary: [1286, 399, 170, 112],
+  booking: [1100, 149, 115, 65],
+  ideas: [381, 648, 35, 62]
+};
+const markers = new Map();
+for (const place of places) {
+  const spot = landmarks[place.id];
+  const marker = document.createElement('button');
+  marker.className = 'landmark';
+  marker.type = 'button';
+  marker.dataset.place = place.id;
+  marker.setAttribute('aria-label', `走向${place.name}，${place.use}`);
+  marker.style.left = spot.label[0] + 'px';
+  marker.style.top = spot.label[1] + 'px';
+  marker.style.setProperty('--accent', place.accent);
+  marker.innerHTML = `<span class="mark-symbol">${spot.symbol}</span><span>${place.name}</span>`;
+  marker.onclick = () => approach(place);
+  $('#landmarks').append(marker);
+  markers.set(place.id, marker);
+  const dot = document.createElement('i');
+  dot.style.cssText = `left:${(spot.x / worldSize.w) * 100}%;top:${(spot.y / worldSize.h) * 100}%;--accent:${place.accent}`;
+  $('#mini-marks').append(dot);
 }
-function tick(now) {
-  frame = 0;
-  if (!exploring || document.hidden) return;
-  const seconds = Math.min((now - last) / 1000, 0.04);
-  last = now;
-  const direction = Number(held.has(1)) - Number(held.has(-1));
-  if (direction)
-    destination = Math.max(
-      0.04,
-      Math.min(0.96, position + direction * seconds * 0.27)
-    );
-  const distance = destination - position;
-  position +=
-    Math.sign(distance) * Math.min(Math.abs(distance), seconds * 0.32);
-  const following = draw();
-  if (direction || Math.abs(position - destination) > 0.0001 || following)
-    frame = requestAnimationFrame(tick);
+for (let i = 0; i < 23; i++) {
+  const light = document.createElement('i');
+  light.style.cssText = `left:${8 + ((i * 47) % 87)}%;top:${34 + ((i * 19) % 57)}%;animation-delay:-${i % 6}s;animation-duration:${3 + (i % 5)}s;`;
+  $('#fireflies').append(light);
 }
-function move() {
-  if (reduced.matches) {
-    position = destination;
-    draw(true);
-    return;
+function inRange(id) {
+  return distance(player, landmarks[id]) < 75;
+}
+function updateLocation() {
+  const nearest = places.reduce((a, b) =>
+    distance(player, landmarks[a.id]) <= distance(player, landmarks[b.id])
+      ? a
+      : b
+  );
+  const close = inRange(nearest.id) ? nearest : null;
+  const current =
+    distance(player, landmarks[nearest.id]) < 180 ? nearest : null;
+  if (current !== currentArea) {
+    $('#location-name').textContent = current?.name || '森林步道';
+    $('#location-desc').textContent = current
+      ? landmarks[current.id].description
+      : '沿步道走到發光的地標旁，與景觀互動。';
+    currentArea = current;
   }
-  if (!frame) {
+  if (nearby !== close) {
+    nearby = close;
+    const interact = $('#interact');
+    interact.hidden = !nearby;
+    if (nearby)
+      interact.querySelector('span').textContent = '進入' + nearby.name;
+    for (const [id, marker] of markers)
+      marker.classList.toggle('near', id === nearby?.id);
+  }
+}
+function paint(animate = false, snap = false) {
+  const w = stage.clientWidth,
+    h = stage.clientHeight;
+  const scale = camera.scale;
+  const vw = w / scale,
+    vh = h / scale;
+  // In reduced-motion mode, keep the camera still until the traveller nears an edge.
+  const quietCamera = reduced.matches && !snap;
+  const x = quietCamera
+    ? clamp(camera.x, player.x - vw * 0.74, player.x - vw * 0.26)
+    : player.x - vw * 0.5;
+  const y = quietCamera
+    ? clamp(camera.y, player.y - vh * 0.76, player.y - vh * 0.3)
+    : player.y - vh * 0.61;
+  const tx = clamp(x, 0, worldSize.w - vw);
+  const ty = clamp(y, 0, worldSize.h - vh);
+  const blend = snap || reduced.matches ? 1 : 0.22;
+  camera.x += (tx - camera.x) * blend;
+  camera.y += (ty - camera.y) * blend;
+  world.style.transform = `translate(${-camera.x * scale}px,${-camera.y * scale}px) scale(${scale})`;
+  world.style.setProperty(
+    '--leaf-x',
+    reduced.matches ? '0px' : (160 - camera.x) * 0.014 + 'px'
+  );
+  world.style.setProperty(
+    '--leaf-y',
+    reduced.matches ? '0px' : (80 - camera.y) * 0.018 + 'px'
+  );
+  walker.style.left = player.x + 'px';
+  walker.style.top = player.y + 'px';
+  walker.style.setProperty(
+    '--depth',
+    clamp(0.8 + (player.y - 190) / 1450, 0.8, 1.32)
+  );
+  const step =
+    animate && !reduced.matches
+      ? 1 + (Math.floor(walkingDistance / 13) % 2)
+      : 0;
+  const pose = facing + step;
+  if (lastPose !== pose) {
+    paintTraveler(walker.querySelector('canvas'), facing, step);
+    lastPose = pose;
+  }
+  $('#mini-player').style.left = (player.x / worldSize.w) * 100 + '%';
+  $('#mini-player').style.top = (player.y / worldSize.h) * 100 + '%';
+  updateLocation();
+  return Math.abs(camera.x - tx) + Math.abs(camera.y - ty) > 0.35;
+}
+function resize() {
+  camera.scale = Math.max(
+    (stage.clientWidth / worldSize.w) * 1.14,
+    (stage.clientHeight / worldSize.h) * 1.16,
+    0.73
+  );
+  world.style.setProperty('--unscale', 1 / camera.scale);
+  paint(false, true);
+}
+function start() {
+  if (!frame && !sheet.open && !modal.open) {
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
 }
-function step(direction) {
-  destination = Math.max(0.04, Math.min(0.96, destination + direction * 0.085));
-  move();
+function clearTarget() {
+  routePoints = [];
+  $('#destination').hidden = true;
 }
-function setExplore(open) {
-  exploring = open;
-  hero.classList.toggle('exploring', open);
-  explore.setAttribute('aria-expanded', String(open));
-  explore.querySelector('span').textContent = open ? '返回星空' : '探索森林';
-  $('.walk-ui').hidden = !open;
-  held.clear();
+function stop() {
+  heldKeys.clear();
+  touches.clear();
+  clearTarget();
   cancelAnimationFrame(frame);
   frame = 0;
-  if (open) {
-    position = destination = places[0].x;
-    draw(true);
-  } else world.style.transform = '';
+  document
+    .querySelectorAll('#touch-pad .pressed')
+    .forEach((b) => b.classList.remove('pressed'));
+  paint(false, true);
 }
-function navigate(hash) {
-  if (location.hash === '#' + hash) route();
-  else location.hash = hash;
+function gotoPoint(point) {
+  routePoints = findPath(player, point);
+  if (!routePoints.length) return;
+  const end = routePoints[routePoints.length - 1],
+    marker = $('#destination');
+  marker.style.left = end.x + 'px';
+  marker.style.top = end.y + 'px';
+  marker.hidden = false;
+  stage.focus({ preventScroll: true });
+  start();
 }
-explore.onclick = () => navigate(exploring ? 'home' : 'map');
-guide.onclick = () => {
-  const help = $('#guide-text');
-  help.hidden = !help.hidden;
-  guide.setAttribute('aria-expanded', String(!help.hidden));
-};
-$('#east').onclick = () => step(1);
-$('#west').onclick = () => step(-1);
-$('#enter-landmark').onclick = () => navigate(nearest.id);
-world.addEventListener('click', (e) => {
-  if (!exploring || e.target.closest('a')) return;
-  destination = Math.max(
-    0.04,
-    Math.min(
-      0.96,
-      (e.clientX - world.getBoundingClientRect().left) / world.offsetWidth
-    )
+function approach(place) {
+  if (inRange(place.id)) location.hash = place.id;
+  else gotoPoint(landmarks[place.id]);
+}
+function walk(dx, dy) {
+  const x = player.x + dx,
+    y = player.y + dy;
+  if (walkable(x, y)) {
+    player.x = x;
+    player.y = y;
+    return;
+  }
+  if (walkable(x, player.y)) player.x = x;
+  if (walkable(player.x, y)) player.y = y;
+}
+function tick(now) {
+  frame = 0;
+  if (sheet.open || modal.open || document.hidden) {
+    stop();
+    return;
+  }
+  const dt = Math.min(0.045, (now - last) / 1000);
+  last = now;
+  const controls = new Set(
+    [...heldKeys].map((key) => movementKeys[key]).concat([...touches.values()])
   );
-  move();
+  let dx = 0,
+    dy = 0;
+  for (const key of controls) {
+    dx += directions[key][0];
+    dy += directions[key][1];
+  }
+  const origin = { ...player };
+  let budget = 230 * dt;
+  if (dx || dy) {
+    clearTarget();
+    const length = Math.hypot(dx, dy);
+    walk((dx / length) * budget, (dy / length) * budget * 0.82);
+  } else
+    while (routePoints.length && budget > 0) {
+      const next = routePoints[0],
+        remaining = distance(player, next);
+      if (remaining < 0.05) {
+        routePoints.shift();
+        continue;
+      }
+      const d = Math.min(remaining, budget);
+      player.x += ((next.x - player.x) * d) / remaining;
+      player.y += ((next.y - player.y) * d) / remaining;
+      budget -= d;
+      if (remaining <= d) routePoints.shift();
+    }
+  if (!routePoints.length) $('#destination').hidden = true;
+  dx = player.x - origin.x;
+  dy = player.y - origin.y;
+  const speed = Math.hypot(dx, dy);
+  if (speed > 0.05) {
+    facing =
+      Math.abs(dx) > Math.abs(dy)
+        ? dx < 0
+          ? 'left'
+          : 'right'
+        : dy < 0
+          ? 'up'
+          : 'down';
+    walkingDistance += speed;
+  }
+  const following = paint(speed > 0.05);
+  if (controls.size || routePoints.length || following || speed > 0.05)
+    frame = requestAnimationFrame(tick);
+}
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  const bounds = stage.getBoundingClientRect();
+  const x = (e.clientX - bounds.left) / camera.scale + camera.x;
+  const y = (e.clientY - bounds.top) / camera.scale + camera.y;
+  const hit = places.find((place) => {
+    const [cx, cy, rx, ry] = objects[place.id];
+    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+  });
+  if (hit) {
+    approach(hit);
+    return;
+  }
+  if (walkable(x, y)) gotoPoint({ x, y });
 });
 window.addEventListener('keydown', (e) => {
-  const direction = keys[e.key.toLowerCase()];
   if (
-    !exploring ||
-    !direction ||
-    modal.open ||
+    e.isComposing ||
     e.ctrlKey ||
     e.metaKey ||
     e.altKey ||
-    e.target.closest('input,select,textarea')
+    e.target.closest('input,textarea,select') ||
+    modal.open
   )
     return;
-  e.preventDefault();
-  if (reduced.matches) {
-    if (!e.repeat) step(direction);
-  } else {
-    held.add(direction);
-    move();
+  const key = e.key.toLowerCase();
+  if (key === 'm' && !e.repeat) {
+    e.preventDefault();
+    location.hash = location.hash === '#map' ? 'home' : 'map';
+    return;
+  }
+  if (sheet.open) return;
+  if (movementKeys[key]) {
+    e.preventDefault();
+    heldKeys.add(key);
+    start();
+  }
+  if (key === 'e' && !e.repeat && nearby) {
+    e.preventDefault();
+    location.hash = nearby.id;
   }
 });
-window.addEventListener('keyup', (e) => held.delete(keys[e.key.toLowerCase()]));
-function stop() {
-  held.clear();
-  destination = position;
-  cancelAnimationFrame(frame);
-  frame = 0;
+window.addEventListener('keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
+$('#interact').onclick = () => {
+  if (nearby) location.hash = nearby.id;
+};
+for (const b of document.querySelectorAll('#touch-pad button')) {
+  b.onpointerdown = (e) => {
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, b.dataset.dir);
+    b.classList.add('pressed');
+    start();
+  };
+  b.onlostpointercapture = (e) => {
+    touches.delete(e.pointerId);
+    b.classList.remove('pressed');
+  };
+  b.onclick = (e) => {
+    if (e.detail === 0) {
+      const [x, y] = directions[b.dataset.dir];
+      gotoPoint({ x: player.x + x * 30, y: player.y + y * 30 });
+    }
+  };
 }
+function onRoute(hash) {
+  stop();
+  const place = places.find((p) => p.id === hash);
+  if (place && !inRange(place.id)) {
+    Object.assign(player, {
+      x: landmarks[place.id].x,
+      y: landmarks[place.id].y
+    });
+    paint(false, true);
+  }
+  document.body.classList.toggle('paused', sheet.open || document.hidden);
+}
+window.addEventListener('forestroute', (e) => onRoute(e.detail));
+window.addEventListener('resize', resize);
 window.addEventListener('blur', stop);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stop();
+  document.body.classList.toggle('paused', sheet.open || document.hidden);
 });
-window.addEventListener('resize', () => draw(true));
-window.addEventListener('forestroute', (e) => setExplore(e.detail === 'map'));
-setExplore(location.hash === '#map');
+resize();
+onRoute(location.hash.slice(1));
 decorate();
-if (location.hash) requestAnimationFrame(() => route());

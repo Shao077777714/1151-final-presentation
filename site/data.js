@@ -4,45 +4,35 @@ const places = [
     name: '星空空地',
     use: '共用星空',
     en: 'SHARED SKY',
-    accent: '#edcc84',
-    x: 0.59,
-    y: 61
+    accent: '#edcc84'
   },
   {
     id: 'meals',
     name: '森林餐酒館',
     use: '校園飯友',
     en: 'FOREST TABLE',
-    accent: '#e2a16f',
-    x: 0.32,
-    y: 54
+    accent: '#e2a16f'
   },
   {
     id: 'diary',
     name: '立體書小屋',
     use: '私人日記',
     en: 'MY JOURNAL',
-    accent: '#97c8a7',
-    x: 0.83,
-    y: 54
+    accent: '#97c8a7'
   },
   {
     id: 'booking',
     name: '占卜樹屋',
     use: '師生約談',
     en: 'TREEHOUSE',
-    accent: '#b4a1dc',
-    x: 0.94,
-    y: 37
+    accent: '#b4a1dc'
   },
   {
     id: 'ideas',
     name: '森林信箱',
     use: '校園改善提議',
     en: 'FOREST MAIL',
-    accent: '#9dbadd',
-    x: 0.14,
-    y: 70
+    accent: '#9dbadd'
   }
 ];
 const moods = {

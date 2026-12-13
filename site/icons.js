@@ -106,21 +106,6 @@ const artMaps = {
     '.......nh........',
     '.......nh........',
     '.....ggnhgg......'
-  ],
-  walker: [
-    '.....kkkkk....',
-    '....knnnnnk...',
-    '...knnnnannk..',
-    '...knnfffknk..',
-    '....kffkffk...',
-    '.....kfffk....',
-    '...kkyyyyk....',
-    '..kpkuppuknk..',
-    '..kpkppppkfk..',
-    '...kkppppkk...',
-    '....kbbbbk....',
-    '....kbkkbk....',
-    '...khhk.khhk..'
   ]
 };
 const iconPaths = {

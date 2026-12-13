@@ -32,6 +32,9 @@ const btn = (label, action, id = '', style = 'secondary', disabled = false) =>
   `<button type="button" class="${style}" data-action="${action}" data-id="${esc(id)}"${disabled ? ' disabled' : ''}>${label}</button>`;
 const empty = (message) => `<p class="empty">${message}</p>`;
 function notify(message) {
+  (document.querySelector('dialog[open]') || document.body).appendChild(
+    $('#notice')
+  );
   clearTimeout(noticeTimer);
   $('#notice').textContent = message;
   noticeTimer = setTimeout(() => ($('#notice').textContent = ''), 4500);
@@ -362,16 +365,7 @@ function records() {
 }
 function render() {
   const place = places.find((p) => p.id === selected);
-  const hash = location.hash.slice(1);
-  document
-    .querySelectorAll('.mast nav a')
-    .forEach((a) =>
-      a.classList.toggle(
-        'active',
-        a.hash ===
-          (hash === 'map' ? '#map' : selected === 'diary' ? '#diary' : '#home')
-      )
-    );
+  $('#mode-text').textContent = demoMode ? '展示模式' : '本機模式';
   $('#mode').setAttribute('aria-checked', String(demoMode));
   $('#reset-demo').hidden = !demoMode;
   $('#cards').innerHTML = places
@@ -382,13 +376,19 @@ function render() {
     .join('');
   const info = moduleInfo[selected];
   panel.innerHTML = `<div class="module-head"><div><div class="section-kicker">${icon('star')} ${place.en}</div><h2 id="module-title">${place.use}</h2></div>${btn(icon('plus') + info[0], info[1], '', 'gold')}</div><p class="context">${info[2]} ${demoMode ? '目前顯示虛構展示資料。' : '目前使用本機原型資料。'}</p>${selected === 'diary' ? `<div class="filter"><label for="diary-date">依日期瀏覽</label><input id="diary-date" type="date" value="${esc(diaryFilter)}">${diaryFilter ? btn('顯示全部', 'clear-filter') : ''}</div>` : ''}<div class="records">${loading ? empty('正在讀取森林資料…') : readError ? empty('無法讀取本機資料，請確認瀏覽器設定後重新載入。') : records()}</div>`;
-  $('#sky-stars').innerHTML = data.stars
-    .slice(0, 8)
-    .map(
-      (s, i) =>
-        `<button type="button" class="sky-star" data-action="read-star" data-id="${esc(s.id)}" style="left:${[62, 75, 54, 86, 69, 49, 81, 91][i]}%;top:${[20, 32, 34, 25, 42, 16, 12, 38][i]}%;--star:${moods[s.mood] || '#ffdc8f'}" aria-label="閱讀${esc(s.author)}的${esc(s.mood)}星">✦</button>`
-    )
-    .join('');
+  if (selected === 'stars')
+    panel.insertAdjacentHTML(
+      'beforeend',
+      '<div id="sky-stars" aria-label="點選夜空中的心情星"></div>'
+    );
+  if (selected === 'stars')
+    $('#sky-stars').innerHTML = data.stars
+      .slice(0, 8)
+      .map(
+        (s, i) =>
+          `<button type="button" class="sky-star" data-action="read-star" data-id="${esc(s.id)}" style="left:${[62, 75, 54, 86, 69, 49, 81, 91][i]}%;top:${[20, 32, 34, 25, 42, 16, 12, 38][i]}%;--star:${moods[s.mood] || '#ffdc8f'}" aria-label="閱讀${esc(s.author)}的${esc(s.mood)}星">✦</button>`
+      )
+      .join('');
   if ($('#diary-date'))
     $('#diary-date').onchange = (e) => {
       diaryFilter = e.target.value;
@@ -397,19 +397,38 @@ function render() {
     };
   decorate();
 }
-function route(scroll = true) {
+const sheet = $('#sheet');
+function route(focus = true) {
   const hash = location.hash.slice(1);
   const place = places.find((p) => p.id === hash);
+  const map = hash === 'map' || hash === 'features',
+    guide = hash === 'guide';
+  const showSheet = Boolean(place || map || guide);
+  if (modal.open) modal.close();
   selected = place?.id || 'stars';
   render();
+  $('#atlas').hidden = !map;
+  $('#guide').hidden = !guide;
+  panel.hidden = !place;
+  if (showSheet) {
+    sheet.setAttribute(
+      'aria-labelledby',
+      place ? 'module-title' : map ? 'atlas-title' : 'guide-title'
+    );
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+    if (focus)
+      sheet.querySelector('.return-link').focus({ preventScroll: true });
+  } else {
+    if (sheet.open) sheet.close();
+    if (focus) $('#stage').focus({ preventScroll: true });
+  }
   window.dispatchEvent(new CustomEvent('forestroute', { detail: hash }));
-  if (!scroll) return;
-  if (place) {
-    panel.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'start' });
-  } else if (hash === 'features') $('#features').scrollIntoView();
-  else window.scrollTo(0, 0);
 }
+sheet.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  location.hash = 'home';
+});
 window.addEventListener('hashchange', () => route());
 document.addEventListener('click', async (e) => {
   const link = e.target.closest('a[href^="#"]');
