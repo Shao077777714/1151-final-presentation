@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="./rooms.css" />
     <script src="./icons.js" defer></script>
     <script src="./data.js" defer></script>
+    <script src="./account.js" defer></script>
     <script src="./rooms.js" defer></script>
     <script src="./app.js" defer></script>
     <script src="./paths.js" defer></script>
@@ -49,6 +50,13 @@
           </div>
         </div>
         <nav aria-label="森林工具">
+          <button
+            id="account-button"
+            type="button"
+            aria-label="旅人帳號與個人設定"
+          >
+            <i data-icon="person"></i><span id="account-label">旅人帳號</span>
+          </button>
           <button id="mode" role="switch" aria-checked="true">
             <span class="mode-light"></span><span id="mode-text">展示模式</span>
           </button>

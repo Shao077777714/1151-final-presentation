@@ -4,13 +4,23 @@
 
 ## 本機執行
 
-網站位於 `site/`，使用原生 HTML、CSS 與 JavaScript，免安裝前端套件。在專案根目錄用 Python 3 啟動靜態伺服器。
+前端位於 `site/`。帳號 API 與前端由同一個 Python 伺服器提供，資料庫使用 SQLite。在專案根目錄執行以下指令（Python 3.10 以上）。
 
 ```powershell
-py -m http.server 4173 --bind 127.0.0.1 --directory site
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe server.py
 ```
 
-macOS 或 Linux 可將 `py` 換成 `python3`。接著開啟 [本機森林首頁](http://127.0.0.1:4173/)。
+macOS 或 Linux 使用 `python3 -m venv .venv`，後兩步的 Python 執行檔為 `.venv/bin/python`。開啟 [本機森林首頁](http://127.0.0.1:4173/)。之後重新啟動時只需執行最後一行。
+
+## 旅人帳號與個人設定
+
+右上角的旅人圖示可用信箱和密碼建立帳號或登入。登入後可變更暱稱與預設心情，並查看自己的日記及模擬約談筆數。密碼使用含個別鹽值的 scrypt 雜湊保存，登入狀態使用可撤銷的 HttpOnly Cookie。
+
+- **帳號模式**把資料寫到伺服器。日記僅供本人讀寫；其他旅人只能看到約談時段是否已被選取。公開心情星及提議匿名顯示，飯局名額與附議數由伺服器統一計算。師長和約談仍為模擬。
+- **展示模式與訪客本機模式**繼續使用原本的瀏覽器 IndexedDB。若這個瀏覽器有舊的本機日記，登入後可在個人設定中確認匯入。重複匯入同一篇會保留帳號裡現有的版本。
+- 預設資料庫為 `instance/forest.sqlite3`，已排除於 Git。換瀏覽器或裝置時，需連到同一套後端並登入相同帳號。對外部署需提供 HTTPS 與持久磁碟，設定 `FOREST_DB` 為磁碟上的資料庫路徑；若在反向代理終止 TLS，設定 `FOREST_HTTPS=1` 以啟用 Secure Cookie。單獨的靜態託管只提供本機與展示功能。
 
 ## 期末展示
 
@@ -19,6 +29,6 @@ macOS 或 Linux 可將 `py` 換成 `python3`。接著開啟 [本機森林首頁]
 3. 餐酒館的桌牌可查看飯局並入座或退席。小屋的日記本可翻頁、編寫及依日期查找。樹屋的邀約卡可挑選師長與模擬時段。森林信箱可拆信、蓋章附議及投遞提議。按 M 或點區域地圖可直接選擇地標。按 Esc 可逐層關閉視窗，回到森林中的原位。
 4. 首次進入時會載入虛構展示資料。右上角可切換展示與本機模式。「旅人手冊」裡的「重設展示資料」會恢復虛構範例。
 
-資料分模式保存在同一瀏覽器的 IndexedDB，模式偏好保存在 localStorage。共用星空、報名、附議、約談皆為單機模擬。使用同一裝置與瀏覽器設定檔的人也可能讀到日記和預約。正式帳號、跨裝置同步及校方排程屬後續範圍。
+使用共用裝置時可在個人設定登出帳號。訪客本機資料則與瀏覽器設定檔綁定。
 
 專案需求、驗收及素材來源分別見 [brief.md](brief.md)、[verify.md](verify.md)、[test.md](test.md) 與 [CREDITS.md](CREDITS.md)。

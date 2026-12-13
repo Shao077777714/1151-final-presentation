@@ -42,7 +42,9 @@ function report(error) {
   const message =
     error instanceof FormIssue
       ? error.message
-      : '無法讀取或儲存本機資料，請確認瀏覽器允許網站儲存，再重試。';
+      : usingAccount()
+        ? '未能儲存到帳號，請稍後重試。'
+        : '無法讀取或儲存本機資料，請確認瀏覽器允許網站儲存，再重試。';
   if (modal.open && $('.form-error')) $('.form-error').textContent = message;
   else notify(message);
 }
@@ -92,7 +94,7 @@ function content(values, key, max) {
 const area = (label, max, value = '') =>
   `<label>${label}（最多 ${max} 字）<textarea name="text" required maxlength="${max}">${esc(value)}</textarea></label>`;
 const moodField = (current) =>
-  `<label>心情標記<select name="mood">${options(Object.keys(moods), current)}</select></label>`;
+  `<label>心情標記<select name="mood">${options(Object.keys(moods), current || (usingAccount() ? account.mood : null))}</select></label>`;
 function newStar() {
   const starId = crypto.randomUUID();
   form(
@@ -109,6 +111,7 @@ function newStar() {
         author: '匿名旅人',
         at: new Date().toISOString()
       });
+      return { action: 'star', id: starId, text, mood: v.get('mood') };
     },
     '你的心情星已升上夜空。',
     () => {
@@ -126,6 +129,7 @@ function starDetails(id) {
     );
 }
 function mealForm() {
+  const mealId = crypto.randomUUID();
   form(
     '建立飯局',
     '請選擇校園公共場所，先確認時間、地點與名額。',
@@ -136,7 +140,7 @@ function mealForm() {
       if (!Number.isInteger(capacity) || capacity < 2 || capacity > 20)
         throw new FormIssue('請選擇 2 至 20 人。');
       s.meals.unshift({
-        id: crypto.randomUUID(),
+        id: mealId,
         title: content(v, 'title', 40),
         where: content(v, 'where', 60),
         kind: v.get('kind'),
@@ -146,6 +150,7 @@ function mealForm() {
         others: 0,
         joined: true
       });
+      return { action: 'meal', ...s.meals[0] };
     },
     '飯局已建立，已保留你的座位。',
     () => {
@@ -173,6 +178,7 @@ function mealJoin(id, joining) {
       )
         throw new FormIssue('名額或報名狀態已更新，請關閉後重新查看。');
       latest.joined = joining;
+      return { action: joining ? 'join' : 'leave', id };
     },
     joining ? '已加入飯局。' : '已退出，座位已釋出。'
   );
@@ -182,7 +188,9 @@ function diaryForm(id) {
   const entryId = existing?.id || crypto.randomUUID();
   form(
     existing ? '編輯日記' : '新增日記',
-    '只在這個瀏覽器的日記區保存。共用裝置上的其他使用者也可能讀取。',
+    usingAccount()
+      ? '日記保存到你的帳號，只有登入這個帳號才能在網站中讀取。'
+      : '只在這個瀏覽器的日記區保存。共用裝置上的其他使用者也可能讀取。',
     `<label>記錄日期<input type="date" name="date" required value="${esc(existing?.date || day())}"></label>${moodField(existing?.mood)}${area('日記內容', 1500, existing?.text)}`,
     '保存日記',
     (s, v) => {
@@ -201,6 +209,11 @@ function diaryForm(id) {
           throw new FormIssue('這篇日記已變更，請關閉後重新開啟。');
         s.diary[index] = entry;
       } else s.diary.unshift(entry);
+      return {
+        action: existing ? 'diary-edit' : 'diary-add',
+        ...entry,
+        revision: existing?.revision
+      };
     },
     '日記已保存。',
     () => {
@@ -219,11 +232,13 @@ function deleteDiary(id) {
       '確認刪除',
       (s) => {
         s.diary = s.diary.filter((x) => x.id !== id);
+        return { action: 'diary-delete', id, revision: entry.revision };
       },
       '日記已刪除。'
     );
 }
 function newIdea() {
+  const ideaId = crypto.randomUUID();
   form(
     '投遞校園提議',
     '提議以匿名方式呈現，請描述你希望改善的事情。',
@@ -231,12 +246,13 @@ function newIdea() {
     '投遞提議',
     (s, v) => {
       s.ideas.unshift({
-        id: crypto.randomUUID(),
+        id: ideaId,
         text: content(v, 'text', 400),
         votes: 0,
         voted: false,
         status: '待討論'
       });
+      return { action: 'idea', id: s.ideas[0].id, text: s.ideas[0].text };
     },
     '提議已投入森林信箱。',
     () => {
@@ -247,7 +263,16 @@ function newIdea() {
 }
 function render() {
   const place = places.find((p) => p.id === selected);
-  $('#mode-text').textContent = demoMode ? '展示模式' : '本機模式';
+  $('#mode-text').textContent = demoMode
+    ? '展示模式'
+    : usingAccount()
+      ? '帳號模式'
+      : '本機模式';
+  $('#account-label').textContent = account?.nickname || '旅人帳號';
+  $('#account-button').setAttribute(
+    'aria-label',
+    account ? '個人設定，' + account.nickname : '登入或建立旅人帳號'
+  );
   $('#mode').setAttribute('aria-checked', String(demoMode));
   $('#reset-demo').hidden = !demoMode;
   $('#cards').innerHTML = places
@@ -326,6 +351,7 @@ function route(focus = true) {
     if (focus) $('#stage').focus({ preventScroll: true });
   }
   window.dispatchEvent(new CustomEvent('forestroute', { detail: hash }));
+  if (place && entering && usingAccount()) reloadData().then(render);
 }
 sheet.addEventListener('cancel', (event) => {
   event.preventDefault();
@@ -396,6 +422,7 @@ document.addEventListener('click', async (e) => {
             throw new FormIssue('這則提議已附議或已變更。');
           idea.voted = true;
           idea.votes++;
+          return { action: 'vote', id };
         });
         render();
         notify('已記錄你的附議。');
@@ -406,20 +433,21 @@ document.addEventListener('click', async (e) => {
   }
 });
 $('#mode').onclick = async () => {
-  try {
-    localStorage.setItem(modeKey, demoMode ? 'local' : 'demo');
-  } catch (error) {
-    report(error);
-    return;
-  }
   demoMode = !demoMode;
-  diaryFilter = '';
+  saveMode();
+  resetRoomView();
   data = seed(false);
   loading = true;
   render();
   await reloadData();
   render();
-  notify(demoMode ? '已開啟展示模式，使用虛構資料。' : '已切換為本機模式。');
+  notify(
+    demoMode
+      ? '已開啟展示模式，使用虛構資料。'
+      : usingAccount()
+        ? '已載入你的帳號資料。'
+        : '已切換為本機模式。'
+  );
 };
 $('#reset-demo').onclick = () => {
   if (demoMode)
@@ -436,10 +464,20 @@ $('#reset-demo').onclick = () => {
     );
 };
 updates?.addEventListener('message', async (e) => {
-  if (e.data === dataKey(demoMode)) {
+  if (e.data === 'identity') {
+    await refreshIdentity(true);
+    return;
+  }
+  if (e.data === 'profile') {
+    await refreshIdentity();
+    return;
+  }
+  if (
+    e.data === (usingAccount() ? 'account:' + account.id : dataKey(demoMode))
+  ) {
     await reloadData();
     render();
   }
 });
 route(false);
-reloadData().then(render);
+connectAccounts();

@@ -132,6 +132,11 @@ function seed(demo) {
 const dataKey = (demo) => (demo ? 'demo' : 'local');
 const modeKey = 'starforest.mode';
 let demoMode = true;
+let account = null;
+let forestVersion = 0;
+function usingAccount() {
+  return Boolean(account) && !demoMode;
+}
 let data = seed(false);
 let readError = false;
 let loading = true;
@@ -185,25 +190,62 @@ async function transact(mode, change) {
 }
 async function reloadData() {
   const mode = demoMode;
+  const version = ++forestVersion;
+  const owner = account?.id;
   try {
-    const result = await transact(mode);
-    if (mode === demoMode) {
+    const result = usingAccount()
+      ? (await accountApi('forest', undefined, owner)).data
+      : await transact(mode);
+    if (
+      version === forestVersion &&
+      mode === demoMode &&
+      owner === account?.id
+    ) {
       data = result;
       readError = false;
     }
   } catch {
-    if (mode === demoMode) {
+    if (
+      version === forestVersion &&
+      mode === demoMode &&
+      owner === account?.id
+    ) {
       data = seed(false);
       readError = true;
     }
   } finally {
-    if (mode === demoMode) loading = false;
+    if (version === forestVersion && mode === demoMode && owner === account?.id)
+      loading = false;
   }
 }
 async function updateData(change) {
   const mode = demoMode;
+  if (usingAccount()) {
+    const owner = account.id;
+    const command = change(structuredClone(data));
+    if (!command?.action)
+      throw new FormIssue('無法辨識儲存操作，請重新開啟視窗。');
+    let response;
+    try {
+      response = await accountApi('forest', command, owner);
+    } catch (error) {
+      if (error.status === 409 && usingAccount() && account.id === owner) {
+        await reloadData();
+        render();
+      }
+      throw error;
+    }
+    if (!usingAccount() || account.id !== owner)
+      throw new FormIssue('帳號已切換，請重新開啟。');
+    forestVersion++;
+    data = response.data;
+    loading = false;
+    readError = false;
+    updates?.postMessage('account:' + owner);
+    return;
+  }
   const result = await transact(mode, change);
-  if (mode === demoMode) {
+  if (mode === demoMode && !usingAccount()) {
     data = result;
     readError = false;
   }

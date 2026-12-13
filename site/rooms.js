@@ -112,7 +112,7 @@ function diaryRoom() {
   const contents = entry
     ? `<div class="page-caption">${esc(year)} 年 ${esc(month)} 月</div><div class="journal-day">${esc(date)}<span>日</span></div><div class="journal-mood">✧　${esc(entry.mood)}</div>`
     : `<div class="book-flower">❦</div><p>我的日記</p>`;
-  return `<div class="journal-stage play-area"><div class="open-book"><div class="book-left"><div class="book-ribbon"></div>${contents}<label class="date-filter" for="diary-date">依日期找書頁<input id="diary-date" type="date" value="${esc(diaryFilter)}"></label>${diaryFilter ? btn('顯示全部', 'clear-filter', '', 'text-button') : ''}</div><article class="book-right"><div class="page-caption">私人手記</div>${entry ? `<p class="journal-text">${esc(entry.text)}</p><div class="ink-actions">${btn('編輯', 'edit-diary', entry.id, 'text-button')}${btn('刪除', 'delete-diary', entry.id, 'text-button')}</div>` : `<p class="journal-text">${diaryFilter ? '這天沒有日記，可以改選日期。' : '書頁還空著，寫下今天的第一句話吧。'}</p>`}<small class="folio-number">—　${entry ? roomView.page + 1 : '✧'}　—</small></article></div></div>${roomFoot('私人日記 · 僅存於這個瀏覽器', pageControls(count, '頁') + btn('✎　新增日記', 'new-diary', '', 'gold'))}`;
+  return `<div class="journal-stage play-area"><div class="open-book"><div class="book-left"><div class="book-ribbon"></div>${contents}<label class="date-filter" for="diary-date">依日期找書頁<input id="diary-date" type="date" value="${esc(diaryFilter)}"></label>${diaryFilter ? btn('顯示全部', 'clear-filter', '', 'text-button') : ''}</div><article class="book-right"><div class="page-caption">私人手記</div>${entry ? `<p class="journal-text">${esc(entry.text)}</p><div class="ink-actions">${btn('編輯', 'edit-diary', entry.id, 'text-button')}${btn('刪除', 'delete-diary', entry.id, 'text-button')}</div>` : `<p class="journal-text">${diaryFilter ? '這天沒有日記，可以改選日期。' : '書頁還空著，寫下今天的第一句話吧。'}</p>`}<small class="folio-number">—　${entry ? roomView.page + 1 : '✧'}　—</small></article></div></div>${roomFoot(usingAccount() ? '私人日記 · 帳號保存' : '私人日記 · 僅存於這個瀏覽器', pageControls(count, '頁') + btn('✎　新增日記', 'new-diary', '', 'gold'))}`;
 }
 function bookingRoom() {
   const mine = data.booking.filter((b) => b.mine);
@@ -156,14 +156,16 @@ function bookingRoom() {
     );
     content = `<div class="schedule-card"><div class="schedule-head"><strong>${esc(roomView.mentor)}</strong>${roomButton('deck', '重選師長', '', 'text-button')}</div><label for="visit-date">選擇約談日期<input id="visit-date" type="date" min="${day(1)}" max="${day(14)}" value="${esc(roomView.date)}"></label><div class="slots">${slots}</div><p class="helper">${available ? '點選時段，確認這次模擬約談。' : '這天沒有可用時段，請改選日期或師長。'}</p></div>`;
   }
-  return `<div class="tree-stage play-area">${content}</div>${roomFoot('虛構師長 · 本機模擬預約', roomButton('appointments', `我的約談（${mine.length}）`, '', 'gold'))}`;
+  return `<div class="tree-stage play-area">${content}</div>${roomFoot('虛構師長 · 模擬約談', roomButton('appointments', `我的約談（${mine.length}）`, '', 'gold'))}`;
 }
 function reserveSlot(time) {
   const mentor = roomView.mentor,
     date = roomView.date;
   form(
     '確認約談時段',
-    '這張邀約只會存入本機的模擬預約。',
+    usingAccount()
+      ? '這張模擬邀約將保存到你的帳號。'
+      : '這張邀約只會存入本機的模擬預約。',
     `<div class="appointment-slip"><strong>${esc(mentor)}</strong><p>${esc(date)}　${esc(time)}</p></div>`,
     '送出約談申請',
     (s) => {
@@ -181,6 +183,7 @@ function reserveSlot(time) {
         time,
         mine: true
       });
+      return { action: 'book', ...s.booking[0] };
     },
     '模擬約談已送出，可在「我的約談」查看。'
   );
@@ -220,10 +223,14 @@ function renderRoom(place) {
   const content = loading
     ? emptyProp('正在讀取森林資料…')
     : readError
-      ? emptyProp('無法讀取本機資料，請確認瀏覽器設定後重試。')
+      ? emptyProp(
+          usingAccount()
+            ? '無法載入帳號資料，請確認連線後再試。'
+            : '無法讀取本機資料，請確認瀏覽器設定後重試。'
+        )
       : painters[place.id]();
   const meta = roomMeta[place.id];
-  panel.innerHTML = `<header class="room-heading"><div class="room-kicker"><span>✧</span> ${meta.en}</div><h2 id="module-title">${place.name}</h2><p>${meta.instruction}</p></header>${content}<span class="data-mark">${demoMode ? '虛構展示' : '本機原型'}</span>`;
+  panel.innerHTML = `<header class="room-heading"><div class="room-kicker"><span>✧</span> ${meta.en}</div><h2 id="module-title">${place.name}</h2><p>${meta.instruction}</p></header>${content}<span class="data-mark">${demoMode ? '虛構展示' : usingAccount() ? '帳號保存' : '本機原型'}</span>`;
 }
 function handleRoomAction(action, id) {
   switch (action) {

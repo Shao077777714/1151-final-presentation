@@ -1172,3 +1172,91 @@
     padding-bottom: 48px;
   }
 }
+/* The traveller passport stays in the same HUD as the map and mode switch. */
+#account-label {
+  max-width: 8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.passport-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 17px;
+  padding: 12px 14px;
+  background: #ffffff09;
+  border-left: 2px solid var(--brass);
+  color: #e9dbbe;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.passport-head [data-icon] {
+  color: var(--gold);
+  width: 24px;
+  height: 24px;
+}
+.account-links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+.account-links button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--gold);
+  font-size: 0.88rem;
+}
+#dialog[data-room='account'] {
+  background: linear-gradient(145deg, #283a3d, #142337 78%);
+  border: 1px solid #97815f;
+  border-radius: 8px;
+}
+@media (max-width: 720px) {
+  #account-label {
+    display: none;
+  }
+  .hud-header nav #account-button {
+    min-width: 32px;
+    padding: 6px;
+  }
+  .hud-header nav {
+    gap: 4px;
+  }
+}
+@media (max-width: 355px) {
+  .hud-header {
+    left: 9px;
+    right: 9px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .brand h1 {
+    font-size: 0.92rem;
+  }
+}
+.passport-shelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.passport-shelf a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid #897b5f99;
+  border-radius: 5px;
+  color: #e9d4aa;
+  background: #152226;
+}
+.passport-shelf strong {
+  font: 600 0.88rem var(--serif);
+}
+.passport-shelf span {
+  font-size: 0.77rem;
+}
