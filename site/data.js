@@ -1,0 +1,226 @@
+const places = [
+  {
+    id: 'stars',
+    name: '星空空地',
+    use: '共用星空',
+    en: 'SHARED SKY',
+    accent: '#edcc84',
+    x: 0.59,
+    y: 61
+  },
+  {
+    id: 'meals',
+    name: '森林餐酒館',
+    use: '校園飯友',
+    en: 'FOREST TABLE',
+    accent: '#e2a16f',
+    x: 0.32,
+    y: 54
+  },
+  {
+    id: 'diary',
+    name: '立體書小屋',
+    use: '私人日記',
+    en: 'MY JOURNAL',
+    accent: '#97c8a7',
+    x: 0.83,
+    y: 54
+  },
+  {
+    id: 'booking',
+    name: '占卜樹屋',
+    use: '師生約談',
+    en: 'TREEHOUSE',
+    accent: '#b4a1dc',
+    x: 0.94,
+    y: 37
+  },
+  {
+    id: 'ideas',
+    name: '森林信箱',
+    use: '校園改善提議',
+    en: 'FOREST MAIL',
+    accent: '#9dbadd',
+    x: 0.14,
+    y: 70
+  }
+];
+const moods = {
+  平靜: '#a7d9c4',
+  開心: '#ffdc8f',
+  期待: '#f7b1a4',
+  低落: '#a4c9f2',
+  疲倦: '#ccafe1'
+};
+const mentors = ['榆木導師', '杉葉輔導員'];
+const times = ['10:00', '13:30', '15:00'];
+function day(offset = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+function seed(demo) {
+  const empty = { stars: [], meals: [], diary: [], booking: [], ideas: [] };
+  if (!demo) return empty;
+  const ago = (n) => new Date(Date.now() - n * 60000).toISOString();
+  return {
+    stars: [
+      {
+        id: 'sky1',
+        text: '今天走了一條不常走的小路，意外看見樹梢間的月亮。',
+        mood: '平靜',
+        author: '匿名旅人 017',
+        at: ago(12)
+      },
+      {
+        id: 'sky2',
+        text: '做完報告的那一刻，晚餐的熱湯也變得特別好喝。',
+        mood: '開心',
+        author: '匿名旅人 028',
+        at: ago(45)
+      },
+      {
+        id: 'sky3',
+        text: '想把這顆星送給明天要上台的人。慢慢說就好。',
+        mood: '期待',
+        author: '匿名旅人 042',
+        at: ago(75)
+      }
+    ],
+    meals: [
+      {
+        id: 'table1',
+        title: '窗邊的午餐桌',
+        kind: '臨時飯局',
+        date: day(1),
+        time: '12:10',
+        where: '學生餐廳入口',
+        capacity: 3,
+        others: 2,
+        joined: false
+      },
+      {
+        id: 'table2',
+        title: '每週一起吃麵',
+        kind: '固定午餐桌',
+        date: day(2),
+        time: '12:30',
+        where: '校園麵食區',
+        capacity: 4,
+        others: 4,
+        joined: false
+      }
+    ],
+    diary: [
+      {
+        id: 'page1',
+        date: day(),
+        mood: '平靜',
+        text: '今天在林間散步，聽見風吹過樹梢的聲音。這是一本虛構的展示日記。'
+      }
+    ],
+    booking: [
+      {
+        id: 'sample-slot',
+        mentor: mentors[0],
+        date: day(1),
+        time: times[0],
+        mine: false
+      }
+    ],
+    ideas: [
+      {
+        id: 'mail1',
+        text: '希望在圖書館外增設幾個有遮雨棚的單車停放位置。',
+        votes: 8,
+        voted: false,
+        status: '討論中'
+      }
+    ]
+  };
+}
+const dataKey = (demo) => (demo ? 'demo' : 'local');
+const modeKey = 'starforest.mode';
+let demoMode = true;
+let data = seed(false);
+let readError = false;
+let loading = true;
+try {
+  demoMode = localStorage.getItem(modeKey) !== 'local';
+} catch {}
+class FormIssue extends Error {}
+const updates =
+  typeof BroadcastChannel === 'function'
+    ? new BroadcastChannel('starforest.changes')
+    : null;
+let opening;
+function openDatabase() {
+  if (!opening)
+    opening = new Promise((resolve, reject) => {
+      const request = indexedDB.open('starforest', 1);
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore('forests');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => {
+        opening = null;
+        reject(request.error);
+      };
+    });
+  return opening;
+}
+// Read, validate and write the same record in one transaction, including on first use.
+async function transact(mode, change) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('forests', 'readwrite');
+    const store = transaction.objectStore('forests');
+    const key = dataKey(mode);
+    const request = store.get(key);
+    let result, problem;
+    request.onsuccess = () => {
+      try {
+        result = request.result ?? seed(mode);
+        if (!places.every((p) => Array.isArray(result[p.id])))
+          throw new Error('format');
+        if (change) change(result);
+        if (change || request.result === undefined) store.put(result, key);
+      } catch (error) {
+        problem = error;
+        transaction.abort();
+      }
+    };
+    transaction.oncomplete = () => resolve(result);
+    transaction.onabort = () => reject(problem ?? transaction.error);
+  });
+}
+async function reloadData() {
+  const mode = demoMode;
+  try {
+    const result = await transact(mode);
+    if (mode === demoMode) {
+      data = result;
+      readError = false;
+    }
+  } catch {
+    if (mode === demoMode) {
+      data = seed(false);
+      readError = true;
+    }
+  } finally {
+    if (mode === demoMode) loading = false;
+  }
+}
+async function updateData(change) {
+  const mode = demoMode;
+  const result = await transact(mode, change);
+  if (mode === demoMode) {
+    data = result;
+    readError = false;
+  }
+  updates?.postMessage(dataKey(mode));
+}
+function allowedSlots(mentor, date) {
+  if (!mentors.includes(mentor) || date < day(1) || date > day(14)) return [];
+  const weekday = new Date(date + 'T12:00:00').getDay();
+  return weekday === 0 || weekday === 6 ? [] : times;
+}

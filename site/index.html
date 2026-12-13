@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1120" />
+    <title>星空｜校園陪伴森林</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd785' d='m16 1 4 10 11 4-11 5-4 11-4-11-11-5 11-4z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./icons.js" defer></script>
+    <script src="./data.js" defer></script>
+    <script src="./app.js" defer></script>
+    <script src="./scene.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#features">跳至森林地標</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="brand" href="#home" aria-label="星空，返回森林首頁"
+          ><span class="brand-art" data-art="logo"></span
+          ><span>星空<small>STAR FOREST</small></span></a
+        >
+        <nav aria-label="主導覽">
+          <a href="#home" id="home-link">森林首頁</a><a href="#map">森林地圖</a
+          ><a href="#diary">我的日記</a>
+        </nav>
+        <button
+          class="mode"
+          id="mode"
+          type="button"
+          role="switch"
+          aria-checked="true"
+        >
+          <span class="toggle"></span>展示模式
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero" id="home" aria-label="星空空地探索場景">
+        <div class="world" id="world">
+          <div class="scenery"></div>
+          <div id="landmarks"></div>
+          <div id="walker" data-art="walker" aria-label="森林旅人"></div>
+        </div>
+        <div class="hero-shade"></div>
+        <div id="sky-stars" aria-label="夜空中的心情星"></div>
+        <div class="hero-copy">
+          <div class="location"><i data-icon="pin"></i>目前所在場景</div>
+          <h1>星空空地</h1>
+          <p>把今天的心情化作一顆星，<br />在森林的夜空裡，與彼此相遇。</p>
+          <div class="hero-actions">
+            <button class="gold" data-action="new-star">
+              <i data-icon="spark"></i>發射心情星</button
+            ><a class="ghost" href="#stars">閱讀星星</a>
+          </div>
+        </div>
+        <button class="map-toggle" id="explore">
+          <i data-icon="map"></i><span>探索森林</span>
+        </button>
+        <div class="walk-ui" hidden>
+          <span id="nearby"></span>
+          <div class="walk-buttons">
+            <button id="west" aria-label="向左移動">◀</button
+            ><button id="east" aria-label="向右移動">▶</button
+            ><button id="enter-landmark">進入地標</button>
+          </div>
+        </div>
+      </section>
+      <div class="explore-bar">
+        <span><i data-icon="compass"></i><b>探索指南</b></span
+        ><button id="guide" aria-expanded="false">
+          操作說明 <i data-icon="chevron"></i>
+        </button>
+      </div>
+      <p id="guide-text" hidden>
+        選「探索森林」展開地圖，用左右方向鍵、A／D
+        或畫面按鈕沿步道移動。點選地標即可進入，也可以直接使用下方選單。
+      </p>
+      <section id="features" aria-labelledby="features-title">
+        <div class="section-heading">
+          <div class="section-kicker">
+            <i data-icon="compass"></i> FOREST MAP
+          </div>
+          <h2 id="features-title">森林地標</h2>
+        </div>
+        <nav id="cards" aria-label="五個森林地標"></nav>
+      </section>
+      <section
+        id="module"
+        aria-labelledby="module-title"
+        tabindex="-1"
+      ></section>
+    </main>
+    <footer class="wrap">
+      <span class="footer-brand">✦　星空｜校園陪伴森林</span
+      ><button id="reset-demo">重設展示資料</button>
+    </footer>
+    <dialog id="dialog">
+      <div class="dialog-inner">
+        <button class="close" type="button" aria-label="關閉視窗">×</button>
+        <div id="dialog-content"></div>
+      </div>
+    </dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <noscript>請開啟 JavaScript 以探索森林與使用五個場景。</noscript>
+  </body>
+</html>
