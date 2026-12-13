@@ -10,8 +10,10 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd785' d='m16 1 4 10 11 4-11 5-4 11-4-11-11-5 11-4z'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./rooms.css" />
     <script src="./icons.js" defer></script>
     <script src="./data.js" defer></script>
+    <script src="./rooms.js" defer></script>
     <script src="./app.js" defer></script>
     <script src="./paths.js" defer></script>
     <script src="./traveler.js" defer></script>
@@ -121,6 +123,13 @@
           tabindex="-1"
           aria-labelledby="module-title"
         ></section>
+        <div id="scope-intro" hidden>
+          <div class="instrument" aria-hidden="true">
+            <i class="tripod"></i><i class="barrel"><b></b></i>
+          </div>
+          <div class="scope-caption">望遠鏡對焦中…</div>
+          <button id="skip-scope" type="button">略過動畫</button>
+        </div>
       </div>
     </dialog>
     <dialog id="dialog">

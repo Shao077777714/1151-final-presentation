@@ -121,80 +121,25 @@ h3 {
   color: #ffbbaa;
   border-color: #8a5c62;
 }
-.module-head,
-.row-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.module-head {
-  margin-bottom: 17px;
-}
 .context {
   margin: 7px 0 18px;
   color: var(--mute);
   font-size: 0.92rem;
 }
-.records {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 14px;
-}
-.record,
-.empty,
-.appointment-form {
-  border: 1px solid var(--edge);
-  background: var(--panel);
-  border-radius: 12px;
-  padding: 20px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.record p,
 .read-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 12px 0;
 }
-.record small,
 .helper,
-.meta,
-.empty {
+.meta {
   color: var(--mute);
   font-size: 0.9rem;
-}
-.record h3 {
-  font-size: 1.06rem;
-}
-.record .actions {
-  margin-top: 14px;
-}
-.record.book {
-  border-left: 5px double #a89b8c;
-}
-.star-preview {
-  text-align: left;
-  width: 100%;
-  display: block;
-  color: var(--ink);
-}
-.star-preview p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 .mood {
   font-size: 0.87rem;
   color: var(--star, var(--gold));
 }
-.empty {
-  padding: 28px;
-  text-align: center;
-}
-.app-label,
 dialog label {
   display: grid;
   gap: 6px;
@@ -232,16 +177,6 @@ select {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-.filter {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 0 0 16px;
-  flex-wrap: wrap;
-}
-.filter input {
-  width: auto;
 }
 dialog {
   width: min(480px, calc(100% - 28px));
@@ -834,22 +769,6 @@ kbd {
 #guide dd {
   margin: 0;
   color: #d1d6df;
-}
-#sky-stars {
-  position: relative;
-  margin-top: 16px;
-  height: 120px;
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  background: #152842 url('./assets/forest.webp') center 12% / cover;
-}
-.sky-star {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  color: var(--star);
-  font-size: 26px;
-  text-shadow: 0 0 7px var(--star);
-  padding: 0 5px;
 }
 #notice {
   pointer-events: none;
