@@ -126,9 +126,10 @@ function paint(animate = false, snap = false) {
     animate && !reduced.matches
       ? 1 + (Math.floor(walkingDistance / 13) % 2)
       : 0;
-  const pose = facing + step;
+  const outfit = world.dataset.outfit || 'traveler';
+  const pose = facing + step + outfit;
   if (lastPose !== pose) {
-    paintTraveler(walker.querySelector('canvas'), facing, step);
+    paintTraveler(walker.querySelector('canvas'), facing, step, outfit);
     lastPose = pose;
   }
   $('#mini-player').style.left = (player.x / worldSize.w) * 100 + '%';
@@ -326,6 +327,7 @@ function onRoute(hash) {
   document.body.classList.toggle('paused', sheet.open || document.hidden);
 }
 window.addEventListener('forestroute', (e) => onRoute(e.detail));
+window.addEventListener('forestoutfit', () => paint());
 window.addEventListener('resize', resize);
 window.addEventListener('blur', stop);
 document.addEventListener('visibilitychange', () => {

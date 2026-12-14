@@ -11,13 +11,18 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./rooms.css" />
+    <link rel="stylesheet" href="./appearance.css" />
+    <link rel="stylesheet" href="./wardrobe.css" />
     <script src="./icons.js" defer></script>
     <script src="./data.js" defer></script>
     <script src="./account.js" defer></script>
     <script src="./rooms.js" defer></script>
+    <script src="./wardrobe.js" defer></script>
+    <script src="./star-letters.js" defer></script>
+    <script src="./traveler.js" defer></script>
+    <script src="./appearance.js" defer></script>
     <script src="./app.js" defer></script>
     <script src="./paths.js" defer></script>
-    <script src="./traveler.js" defer></script>
     <script src="./scene.js" defer></script>
   </head>
   <body>
@@ -66,6 +71,17 @@
           <a class="help-link" href="#guide" aria-label="操作說明">?</a>
         </nav>
       </header>
+      <button
+        id="wardrobe-button"
+        class="wardrobe-entry"
+        type="button"
+        data-action="wardrobe"
+      >
+        <i data-icon="hanger"></i><span>森林裝扮</span>
+        <span class="purse"
+          ><i data-icon="coin"></i><b id="hud-coins">0</b></span
+        >
+      </button>
       <aside class="location-hud" aria-label="目前位置">
         <div class="eyebrow"><span class="line"></span> 目前位置</div>
         <h2 id="location-name">星空空地</h2>
@@ -121,6 +137,11 @@
             <dd>
               按 Esc 返回森林，再從原地出發。按 M
               或開啟區域地圖，可以直接選擇五個地標。
+            </dd>
+            <dt>為自己的森林換裝</dt>
+            <dd>
+              點開別人的心情星，寫下匿名回覆。每顆星首次回覆可得 5
+              枚金幣。回到森林點「森林裝扮」，可預覽並換上背景、服裝和空地裝飾。
             </dd>
           </dl>
           <button id="reset-demo" class="secondary">重設展示資料</button>

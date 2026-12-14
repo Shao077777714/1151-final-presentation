@@ -69,9 +69,16 @@ const coat = [
   '.ktgtggggttgk..',
   '..kttttkttttk..'
 ];
-function paintTraveler(canvas, facing, step) {
+const outfitColors = {
+  traveler: travelerColors,
+  sage: { ...travelerColors, t: '#414e32', g: '#7e9351', m: '#c5d383', l: '#faf0b5', p: '#634622' },
+  plum: { ...travelerColors, t: '#583356', g: '#954b82', m: '#d394b7', l: '#ffe0d0', p: '#49385b' }
+};
+
+function paintTraveler(canvas, facing, step, outfit = 'traveler') {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const colors = outfitColors[outfit] || travelerColors;
   ctx.clearRect(0, 0, 26, 34);
   ctx.save();
   if (facing === 'left') {
@@ -79,7 +86,7 @@ function paintTraveler(canvas, facing, step) {
     ctx.scale(-1, 1);
   }
   const rect = (x, y, w, h, c) => {
-    ctx.fillStyle = travelerColors[c];
+    ctx.fillStyle = colors[c];
     ctx.fillRect(x, y, w, h);
   };
   const rows = (pattern, x, y) =>
@@ -108,6 +115,15 @@ function paintTraveler(canvas, facing, step) {
     5,
     4 + bob
   );
+  if (outfit === 'sage') {
+    // Leaf-pin and stitched cape hem travel with the hood and cloak.
+    rows(['...kt', '.kttm', 'ktlm.', '.mg..', '.t...'], 7, 2 + bob);
+    rows(['l....l....l', '.mmgm.mgmm.'], 7, 22 + bob);
+  } else if (outfit === 'plum') {
+    rows(['..yy', '.yw.', '.y..', '..yy'], 8, 5 + bob);
+    rows(['mmmlmm', '.gmlm.', '..gm..', '..tm..', '..gl..'], 8, 15 + bob);
+    rect(17, 22 + bob, 1, 2, 'l');
+  }
   // The amber lantern stays visible against a dark trail.
   rect(21, 20 + bob, 3, 2, 'b');
   rect(20, 22 + bob, 5, 6, 'k');

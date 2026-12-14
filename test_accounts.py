@@ -3,12 +3,13 @@ import secrets
 import sqlite3
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
-from contextlib import closing
 
-from forest_store import today
+from forest_store import CATALOG, DEFAULT_ITEMS, today
 from server import create_app
 
 
@@ -77,6 +78,117 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(save(self.alice, self.a, "book", **slot).status_code, 200)
         self.assertEqual(save(self.birch, self.b, "book", **slot).status_code, 409)
         self.assertEqual(self.load(self.birch, self.b)["booking"], [{**slot, "mine": False}])
+
+    def add_star(self):
+        star_id = str(uuid4())
+        result = self.post(self.alice, "forest", {
+            "id": star_id, "action": "star", "text": "測試星光", "mood": "平靜"
+        }, self.a)
+        self.assertEqual(result.status_code, 200)
+        return star_id
+
+    def test_star_replies_are_anonymous_and_rewarded_once(self):
+        star = self.add_star()
+        def reply(client, uid, text, **overrides):
+            return self.post(client, "forest", {
+                "action": "reply", "id": str(uuid4()), "starId": star, "text": text, **overrides
+            }, uid)
+
+        own = reply(self.alice, self.a, "星星作者的回覆").json["data"]
+        self.assertTrue(own["stars"][0]["mine"])
+        self.assertEqual(own["personal"]["coins"], 0)
+        self.assertEqual(reply(self.birch, self.b, "  ").status_code, 400)
+        self.assertEqual(reply(self.birch, self.b, "星" * 181).status_code, 400)
+        self.assertEqual(reply(self.birch, self.b, "測試", starId=str(uuid4())).status_code, 404)
+        self.assertEqual(self.load(self.birch, self.b)["personal"]["coins"], 0)
+        reply_id = str(uuid4())
+        for _ in range(2):
+            data = reply(self.birch, self.b, "另一位旅人的回覆", id=reply_id, reward=999).json["data"]
+            self.assertEqual(data["personal"]["coins"], 5)
+            self.assertEqual(len(data["stars"][0]["replies"]), 2)
+            self.assertFalse(data["stars"][0]["mine"])
+            self.assertTrue(data["stars"][0]["replies"][1]["mine"])
+        self.assertEqual(reply(self.birch, self.b, "不同內容", id=reply_id).status_code, 409)
+        self.assertEqual(reply(self.alice, self.a, "另一位旅人的回覆", id=reply_id).status_code, 409)
+        self.assertEqual(reply(self.birch, self.b, "再次留言").json["data"]["personal"]["coins"], 5)
+        self.assertEqual(reply(self.birch, self.b, "新的星星", starId=self.add_star()).json["data"]["personal"]["coins"], 10)
+        owner_data = self.load(self.alice, self.a)
+        replies = owner_data["stars"][1]["replies"]
+        self.assertEqual([r["mine"] for r in replies], [True, False, False])
+        self.assertEqual(set(replies[1]), {"id", "text", "at", "mine"})
+        self.assertEqual(owner_data["personal"]["coins"], 0)
+
+    def test_concurrent_replies_and_purchases_persist(self):
+        def send_as_birch(command):
+            # Simulate a separate tab/connection for each request, with the same session.
+            client = self.app.test_client()
+            client.set_cookie("forest_session", self.birch.get_cookie("forest_session").value)
+            return self.post(client, "forest", command, self.b)
+
+        item = min((x for x in CATALOG.values() if x["price"] > 0), key=lambda x: x["price"])
+        equip = {"action": "equip", "item": item["id"], "price": 0, "coins": 999}
+        self.assertEqual(send_as_birch(equip).status_code, 409)
+        self.assertEqual(send_as_birch({**equip, "item": "unknown"}).status_code, 404)
+        empty = self.load(self.birch, self.b)["personal"]
+        self.assertEqual(empty["coins"], 0)
+        self.assertEqual(set(empty["owned"]), set(DEFAULT_ITEMS.values()))
+        self.assertEqual(empty["equipped"], DEFAULT_ITEMS)
+
+        funds = 0
+        while funds < item["price"]:
+            star = self.add_star()
+            commands = [{"action": "reply", "id": str(uuid4()), "text": "星光留言", "starId": star} for _ in range(2)]
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertEqual([r.status_code for r in pool.map(send_as_birch, commands)], [200, 200])
+            funds += 5
+            self.assertEqual(self.load(self.birch, self.b)["personal"]["coins"], funds)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual([r.status_code for r in pool.map(send_as_birch, [equip, equip])], [200, 200])
+        saved = self.load(self.birch, self.b)["personal"]
+        self.assertEqual(saved["coins"], funds - item["price"])
+        self.assertEqual(saved["owned"].count(item["id"]), 1)
+        self.assertEqual(saved["equipped"][item["category"]], item["id"])
+        self.assertEqual(self.load(self.alice, self.a)["personal"], empty)
+        self.assertEqual(send_as_birch({**equip, "item": DEFAULT_ITEMS[item["category"]]}).status_code, 200)
+        self.assertEqual(send_as_birch(equip).json["data"]["personal"], saved)
+        fresh = create_app(self.path).test_client()
+        self.assertEqual(self.post(fresh, "login", {
+            "email": "b@example.invalid", "password": self.password
+        }).status_code, 200)
+        self.assertEqual(self.load(fresh, self.b)["personal"], saved)
+
+    def test_competing_purchases_cannot_spend_the_same_coins(self):
+        items = [x for x in CATALOG.values() if x["price"] == 5][:2]
+        self.assertEqual(len(items), 2)
+        self.assertEqual(self.post(self.birch, "forest", {
+            "action": "reply", "id": str(uuid4()), "starId": self.add_star(), "text": "測試回覆"
+        }, self.b).status_code, 200)
+
+        def purchase(item):
+            client = self.app.test_client()
+            client.set_cookie("forest_session", self.birch.get_cookie("forest_session").value)
+            return self.post(client, "forest", {"action": "equip", "item": item["id"]}, self.b)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(purchase, items))
+        self.assertEqual(sorted(r.status_code for r in responses), [200, 409])
+        state = self.load(self.birch, self.b)["personal"]
+        self.assertEqual(state["coins"], 0)
+        for item, response in zip(items, responses):
+            self.assertEqual(item["id"] in state["owned"], response.status_code == 200)
+
+    def test_previous_database_gets_new_tables_and_keeps_stars(self):
+        star = self.add_star()
+        # Recreate the schema state of a previously installed forest, in this test's temporary DB.
+        with closing(sqlite3.connect(self.path)) as db:
+            db.executescript("DROP TABLE wardrobe_equipped; DROP TABLE wardrobe_purchases; DROP TABLE star_replies;")
+        fresh = create_app(self.path).test_client()
+        fresh.set_cookie("forest_session", self.alice.get_cookie("forest_session").value)
+        data = self.load(fresh, self.a)
+        self.assertEqual(data["stars"][0]["id"], star)
+        self.assertEqual(data["stars"][0]["replies"], [])
+        self.assertEqual(data["personal"]["equipped"], DEFAULT_ITEMS)
 
     def test_invalid_session_and_credentials(self):
         with closing(sqlite3.connect(self.path)) as conn:

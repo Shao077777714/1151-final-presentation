@@ -1,0 +1,113 @@
+.forest-art .terrain,
+.forest-art .foreground {
+  --forest-grade: none;
+}
+.forest-art[data-background='aurora'] .terrain,
+.forest-art[data-background='aurora'] .foreground {
+  --forest-grade: hue-rotate(-10deg) saturate(.98) brightness(.86);
+}
+.forest-art[data-background='sunset'] .terrain,
+.forest-art[data-background='sunset'] .foreground {
+  --forest-grade: sepia(.46) saturate(1.26) hue-rotate(340deg) brightness(1.08);
+}
+.forest-art .terrain {
+  filter: var(--forest-grade);
+  pointer-events: none;
+}
+.forest-art[data-background='aurora'] .foreground,
+.forest-art[data-background='sunset'] .foreground {
+  filter: var(--forest-grade) blur(.65px);
+}
+.forest-art .terrain::before,
+.forest-art .terrain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.forest-art[data-background='aurora'] .terrain::before {
+  /* The curved edges of the curtains catch light above the distant treeline. */
+  background:
+    radial-gradient(ellipse 40% 10% at 30% -1%, transparent 77%, #65fbd054 84%, #96ffcbdb 89%, transparent 98%),
+    radial-gradient(ellipse 30% 14% at 55% -8%, transparent 70%, #92a3ff8c 84%, #b7acffac 87%, transparent 96%),
+    linear-gradient(124deg, transparent 19%, #a7fff515 27%, transparent 30%, #78f8df52 39%, transparent 44%);
+  mask-image: radial-gradient(ellipse 43% 15% at 42% 1%, black 40%, transparent 94%);
+  mix-blend-mode: screen;
+}
+.forest-art[data-background='aurora'] .terrain::after {
+  background: linear-gradient(150deg, #247f8560 4%, transparent 43%, #382f7890 91%);
+  mix-blend-mode: soft-light;
+}
+.forest-art[data-background='sunset'] .terrain::before {
+  background:
+    radial-gradient(ellipse 23% 14% at 33% 3%, #ffce7cde 2%, #ef9b78c7 35%, transparent 98%),
+    linear-gradient(171deg, #d99accb0 0%, #ffa47e66 16%, transparent 39%);
+  mix-blend-mode: screen;
+}
+.forest-art[data-background='sunset'] .terrain::after {
+  background: linear-gradient(120deg, #f5af737d 0%, #fac27a24 35%, transparent 58%, #622d6560 100%);
+  mix-blend-mode: soft-light;
+}
+.forest-props,
+.forest-props canvas {
+  position: absolute;
+  pointer-events: none;
+}
+.forest-props {
+  inset: 0;
+}
+.forest-props canvas {
+  image-rendering: pixelated;
+  transform: translate(-50%, -94%);
+}
+#world .forest-props canvas {
+  top: 54.1%;
+  left: 43.3%;
+  width: 110px;
+  height: auto;
+}
+#world .forest-props canvas + canvas {
+  top: 53.5%;
+  left: 58.8%;
+  width: 92px;
+  transform: translate(-50%, -94%) scaleX(-1);
+}
+.forest-preview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 2.15;
+  min-height: 128px;
+  width: 100%;
+  border-radius: 6px;
+  background: #162531;
+}
+.forest-preview > .forest-art {
+  position: absolute;
+  inset: 0;
+}
+.forest-preview .terrain {
+  background-size: cover;
+  background-position: center 8%;
+}
+.forest-preview .forest-props canvas {
+  left: 25%;
+  top: 80%;
+  height: 34%;
+  width: auto;
+}
+.forest-preview .forest-props canvas + canvas {
+  left: 75%;
+  top: 76%;
+  height: 29%;
+  transform: translate(-50%, -94%) scaleX(-1);
+}
+.forest-preview .preview-traveler {
+  position: absolute;
+  top: 80%;
+  left: 50%;
+  transform: translate(-50%, -94%);
+  height: 43%;
+  width: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px #2e1b358f);
+}

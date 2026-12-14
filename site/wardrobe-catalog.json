@@ -1,0 +1,11 @@
+[
+  { "id": "midnight", "category": "background", "name": "星夜森林", "price": 0 },
+  { "id": "aurora", "category": "background", "name": "林間極光", "price": 5 },
+  { "id": "sunset", "category": "background", "name": "玫瑰晚霞", "price": 10 },
+  { "id": "traveler", "category": "outfit", "name": "旅人原裝", "price": 0 },
+  { "id": "sage", "category": "outfit", "name": "鼠尾草披風", "price": 5 },
+  { "id": "plum", "category": "outfit", "name": "紫莓斗篷", "price": 10 },
+  { "id": "none", "category": "decor", "name": "留白空地", "price": 0 },
+  { "id": "lanterns", "category": "decor", "name": "林間暖燈", "price": 5 },
+  { "id": "moonflowers", "category": "decor", "name": "月光花叢", "price": 10 }
+]

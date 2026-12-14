@@ -49,11 +49,26 @@ function day(offset = 0) {
   date.setDate(date.getDate() + offset);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+function initialPersonal() {
+  return {
+    coins: 0,
+    owned: ['midnight', 'traveler', 'none'],
+    equipped: { background: 'midnight', outfit: 'traveler', decor: 'none' }
+  };
+}
 function seed(demo) {
-  const empty = { stars: [], meals: [], diary: [], booking: [], ideas: [] };
+  const empty = {
+    stars: [],
+    meals: [],
+    diary: [],
+    booking: [],
+    ideas: [],
+    personal: initialPersonal()
+  };
   if (!demo) return empty;
   const ago = (n) => new Date(Date.now() - n * 60000).toISOString();
   return {
+    personal: initialPersonal(),
     stars: [
       {
         id: 'sky1',
@@ -177,6 +192,12 @@ async function transact(mode, change) {
         result = request.result ?? seed(mode);
         if (!places.every((p) => Array.isArray(result[p.id])))
           throw new Error('format');
+        result.personal ??= initialPersonal();
+        for (const star of result.stars) {
+          // In the old demo only these three seeded stars came from other travellers.
+          star.mine ??= !mode || !['sky1', 'sky2', 'sky3'].includes(star.id);
+          star.replies ??= [];
+        }
         if (change) change(result);
         if (change || request.result === undefined) store.put(result, key);
       } catch (error) {
@@ -187,6 +208,41 @@ async function transact(mode, change) {
     transaction.oncomplete = () => resolve(result);
     transaction.onabort = () => reject(problem ?? transaction.error);
   });
+}
+let wardrobeCatalogRequest;
+function loadWardrobeCatalog() {
+  if (!wardrobeCatalogRequest) {
+    wardrobeCatalogRequest = fetch('./wardrobe-catalog.json')
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .catch(() => {
+        wardrobeCatalogRequest = null;
+        throw new FormIssue('無法載入裝扮目錄，請再試一次。');
+      });
+  }
+  return wardrobeCatalogRequest;
+}
+async function equipWardrobeItem(itemId) {
+  const item = (await loadWardrobeCatalog()).find(
+    (entry) => entry.id === itemId
+  );
+  if (!item) throw new FormIssue('找不到這件裝扮。');
+  await updateData((state) => {
+    if (!usingAccount()) {
+      const { personal } = state;
+      if (!personal.owned.includes(item.id)) {
+        if (personal.coins < item.price)
+          throw new FormIssue('金幣不足，請先到星空回覆其他旅人。');
+        personal.coins -= item.price;
+        personal.owned.push(item.id);
+      }
+      personal.equipped[item.category] = item.id;
+    }
+    return { action: 'equip', item: item.id };
+  });
+  render();
 }
 async function reloadData() {
   const mode = demoMode;

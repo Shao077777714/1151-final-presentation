@@ -9,7 +9,7 @@ const roomView = {
 const roomMeta = {
   stars: {
     en: 'STELLAR OBSERVATORY',
-    instruction: '點亮星芒，讀一位匿名旅人的心情。'
+    instruction: '點開一顆星，讀讀旅人的心情，寫一封回信。'
   },
   meals: { en: 'WOODLAND TAVERN', instruction: '選一張桌牌，看看誰在等飯友。' },
   diary: { en: 'THE BOOK COTTAGE', instruction: '翻開書頁，留住今天的心情。' },

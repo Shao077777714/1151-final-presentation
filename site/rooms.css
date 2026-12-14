@@ -1260,3 +1260,134 @@
 .passport-shelf span {
   font-size: 0.77rem;
 }
+.wardrobe-entry {
+  position: absolute;
+  top: calc(var(--gutter) + 72px);
+  left: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 5px 11px;
+  border: 1px solid var(--trim);
+  border-radius: 5px;
+  background: var(--hud);
+  color: var(--ivory);
+  box-shadow: 0 3px 12px #0005;
+  font-size: 0.88rem;
+}
+.wardrobe-entry > i {
+  color: #deccac;
+}
+.wardrobe-entry .purse {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 9px;
+  border-left: 1px solid #e4c68050;
+  color: var(--gold);
+}
+.purse i {
+  width: 16px;
+  height: 16px;
+}
+.purse b {
+  font: 600 0.85rem var(--mono);
+}
+.passport-wardrobe,
+.reply-tools,
+.letter-links,
+.star-replies header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.passport-wardrobe {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ab9275;
+  border-radius: 5px;
+  background: #33403e;
+  color: #ffe2a8;
+}
+.star-thread {
+  margin-top: 18px;
+  border-top: 1px solid #d1c38a55;
+}
+.star-thread h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 17px 0 10px;
+  font: 600 1.08rem var(--serif);
+  color: #ffe6b4;
+}
+.star-thread h3 small,
+.star-replies time {
+  color: #bdc5d5;
+  font: 0.76rem var(--mono);
+}
+.star-replies {
+  margin: 0 0 15px;
+  padding: 0 7px 0 0;
+  list-style: none;
+  max-height: min(25vh, 200px);
+  overflow-y: auto;
+}
+.star-replies:empty {
+  display: none;
+}
+.star-replies li {
+  border-left: 2px solid #9384a2;
+  padding: 6px 10px;
+  background: #ffffff07;
+}
+.star-replies li + li {
+  margin-top: 7px;
+}
+.star-replies b {
+  color: #e7dbbe;
+  font-size: 0.82rem;
+}
+.star-replies p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reply-form textarea {
+  min-height: 62px;
+  height: 68px;
+}
+.reply-form .helper,
+.reply-status {
+  margin: 0;
+}
+.reply-status:empty,
+.reply-form .form-error:empty {
+  display: none;
+}
+.reply-tools {
+  flex-wrap: wrap;
+}
+.reply-reward,
+.reply-status {
+  color: var(--gold);
+  font-size: 0.84rem;
+}
+.letter-links {
+  flex-wrap: wrap;
+  margin-top: 15px;
+  border-top: 1px solid #fff2;
+  padding-top: 9px;
+}
+.letter-links .secondary {
+  font-size: 0.84rem;
+  min-height: 38px;
+}
+@media (max-width: 720px) {
+  .wardrobe-entry {
+    top: calc(var(--gutter) + 56px);
+  }
+}

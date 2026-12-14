@@ -1,10 +1,17 @@
 """Account-owned records and the shared forest, persisted in SQLite."""
+import json
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from uuid import UUID
 
 MOODS = ("平靜", "開心", "期待", "低落", "疲倦")
 MENTORS = ("榆木導師", "杉葉輔導員")
 SLOTS = ("10:00", "13:30", "15:00")
+REPLY_REWARD = 5
+DEFAULT_ITEMS = {"background": "midnight", "outfit": "traveler", "decor": "none"}
+CATALOG = {item["id"]: item for item in json.loads(
+    (Path(__file__).resolve().parent / "site" / "wardrobe-catalog.json").read_text(encoding="utf-8")
+)}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -24,6 +31,19 @@ CREATE TABLE IF NOT EXISTS diary (
 CREATE TABLE IF NOT EXISTS stars (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), mood TEXT NOT NULL,
  text TEXT NOT NULL, at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS star_replies (
+ id TEXT PRIMARY KEY, star_id TEXT NOT NULL REFERENCES stars(id), owner TEXT NOT NULL REFERENCES users(id),
+ text TEXT NOT NULL, at TEXT NOT NULL, reward INTEGER NOT NULL CHECK(reward >= 0)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS first_star_reward ON star_replies(owner,star_id) WHERE reward > 0;
+CREATE TABLE IF NOT EXISTS wardrobe_purchases (
+ owner TEXT NOT NULL REFERENCES users(id), item TEXT NOT NULL, paid INTEGER NOT NULL CHECK(paid >= 0),
+ PRIMARY KEY(owner,item)
+);
+CREATE TABLE IF NOT EXISTS wardrobe_equipped (
+ owner TEXT NOT NULL REFERENCES users(id), category TEXT NOT NULL, item TEXT NOT NULL,
+ PRIMARY KEY(owner,category)
 );
 CREATE TABLE IF NOT EXISTS meals (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL,
@@ -73,9 +93,9 @@ def iso_day(obj):
         raise Problem("日期格式不正確。") from None
 
 
-def identifier(obj):
+def identifier(obj, key="id"):
     try:
-        return str(UUID(field(obj, "id", 36)))
+        return str(UUID(field(obj, key, 36)))
     except ValueError:
         raise Problem("資料識別碼不正確。") from None
 
@@ -84,11 +104,73 @@ def public_profile(row):
     return {"id": row["id"], "email": row["email"], "nickname": row["nickname"], "mood": row["mood"]}
 
 
+def coin_balance(db, uid):
+    # Accepted replies and purchase receipts retain the value at the time of the transaction.
+    return db.execute("""
+        SELECT COALESCE((SELECT SUM(reward) FROM star_replies WHERE owner=? AND reward>0), 0)
+             - COALESCE((SELECT SUM(paid) FROM wardrobe_purchases WHERE owner=?), 0)
+    """, (uid, uid)).fetchone()[0]
+
+
+def personal_space(db, uid):
+    owned = list(DEFAULT_ITEMS.values())
+    owned.extend(row["item"] for row in db.execute(
+        "SELECT item FROM wardrobe_purchases WHERE owner=? ORDER BY rowid", (uid,)))
+    equipped = DEFAULT_ITEMS.copy()
+    equipped.update(dict(db.execute(
+        "SELECT category,item FROM wardrobe_equipped WHERE owner=?", (uid,))))
+    return {"coins": coin_balance(db, uid), "owned": owned, "equipped": equipped}
+
+
+def equip(db, uid, item_id):
+    item = CATALOG.get(item_id)
+    if not item:
+        raise Problem("找不到這件裝扮。", 404)
+    price, category = item["price"], item["category"]
+    if item_id != DEFAULT_ITEMS[category] and not db.execute(
+        "SELECT 1 FROM wardrobe_purchases WHERE owner=? AND item=?", (uid, item_id)
+    ).fetchone():
+        if coin_balance(db, uid) < price:
+            raise Problem("金幣不足，回覆其他旅人的星星可以賺取金幣。", 409)
+        db.execute("INSERT INTO wardrobe_purchases(owner,item,paid) VALUES(?,?,?)", (uid, item_id, price))
+    db.execute("""
+        INSERT INTO wardrobe_equipped(owner,category,item) VALUES(?,?,?)
+        ON CONFLICT(owner,category) DO UPDATE SET item=excluded.item
+    """, (uid, category, item_id))
+
+
+def reply_to_star(db, uid, obj, reply_id):
+    star_id, text = identifier(obj, "starId"), field(obj, "text", 180)
+    previous = db.execute("SELECT owner,star_id,text FROM star_replies WHERE id=?", (reply_id,)).fetchone()
+    if previous:
+        if tuple(previous) != (uid, star_id, text):
+            raise Problem("回覆識別碼已使用，請重新送出。", 409)
+        return
+    star = db.execute("SELECT owner FROM stars WHERE id=?", (star_id,)).fetchone()
+    if not star:
+        raise Problem("找不到這顆星星。", 404)
+    reward = 0
+    if star["owner"] != uid and not db.execute(
+        "SELECT 1 FROM star_replies WHERE owner=? AND star_id=? AND reward>0", (uid, star_id)
+    ).fetchone():
+        reward = REPLY_REWARD
+    db.execute("""
+        INSERT INTO star_replies(id,star_id,owner,text,at,reward) VALUES(?,?,?,?,?,?)
+    """, (reply_id, star_id, uid, text, datetime.now(timezone.utc).isoformat(), reward))
+
+
 def forest(db, uid):
     def rows(sql, args=()):
         return [dict(row) for row in db.execute(sql, args)]
     # Public projections deliberately omit the author's account identifier.
-    stars = rows("SELECT id,text,mood,at,'匿名旅人' AS author FROM stars ORDER BY rowid DESC")
+    stars = rows("SELECT id,text,mood,at,'匿名旅人' AS author,owner=? AS mine FROM stars ORDER BY rowid DESC", (uid,))
+    stars_by_id = {star["id"]: star for star in stars}
+    for star in stars:
+        star["mine"] = bool(star["mine"])
+        star["replies"] = []
+    for reply in rows("SELECT id,star_id,text,at,owner=? AS mine FROM star_replies ORDER BY rowid", (uid,)):
+        reply["mine"] = bool(reply["mine"])
+        stars_by_id[reply.pop("star_id")]["replies"].append(reply)
     diary = rows("SELECT id,date,mood,text,revision FROM diary WHERE owner=? ORDER BY rowid DESC", (uid,))
     meals = rows("""
         SELECT m.id,m.title,m.kind,m.date,m.time,m.place AS "where",m.capacity,
@@ -110,7 +192,10 @@ def forest(db, uid):
                       WHERE owner=? OR date>=? ORDER BY rowid DESC""", (uid, uid, today().isoformat()))
     for item in booking:
         item["mine"] = bool(item["mine"])
-    return dict(stars=stars, diary=diary, meals=meals, ideas=ideas, booking=booking)
+    return {
+        "stars": stars, "diary": diary, "meals": meals, "ideas": ideas,
+        "booking": booking, "personal": personal_space(db, uid),
+    }
 
 
 def today():
@@ -119,8 +204,13 @@ def today():
 
 def mutate(db, uid, obj):
     action = obj.get("action")
+    if action == "equip":
+        equip(db, uid, field(obj, "item", 64))
+        return
     rid = identifier(obj)
-    if action == "star":
+    if action == "reply":
+        reply_to_star(db, uid, obj, rid)
+    elif action == "star":
         db.execute("INSERT INTO stars VALUES(?,?,?,?,?)", (rid, uid, choice(obj.get("mood"), MOODS),
                    field(obj, "text", 280), datetime.now(timezone.utc).isoformat()))
     elif action in ("diary-add", "diary-edit", "diary-delete"):

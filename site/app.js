@@ -48,13 +48,13 @@ function report(error) {
   if (modal.open && $('.form-error')) $('.form-error').textContent = message;
   else notify(message);
 }
-function openDialog(title, body) {
+function openDialog(title, body, focusSelector) {
   $('#dialog-content').innerHTML = `<h2 id="dialog-title">${title}</h2>${body}`;
   modal.dataset.room = sheet.dataset.room || '';
   modal.setAttribute('aria-labelledby', 'dialog-title');
   if (!modal.open) modal.showModal();
   const focus =
-    modal.querySelector('textarea,input,select') ||
+    modal.querySelector(focusSelector || 'textarea,input,select') ||
     modal.querySelector('.close');
   focus.focus();
 }
@@ -109,6 +109,8 @@ function newStar() {
         text,
         mood: v.get('mood'),
         author: '匿名旅人',
+        mine: true,
+        replies: [],
         at: new Date().toISOString()
       });
       return { action: 'star', id: starId, text, mood: v.get('mood') };
@@ -119,14 +121,6 @@ function newStar() {
       roomView.newStar = starId;
     }
   );
-}
-function starDetails(id) {
-  const s = data.stars.find((s) => s.id === id);
-  if (s)
-    openDialog(
-      '星光來信',
-      `<article class="starlight-note" style="--light:${moods[s.mood] || '#ffe3ac'}"><div class="note-orbit" aria-hidden="true">✦</div>${moodTag(s.mood)}<p class="read-text">${esc(s.text)}</p><p class="meta">${esc(s.author)} · ${esc(stamp(s.at))}</p>${btn('回到星空', 'close', '', 'secondary')}</article>`
-    );
 }
 function mealForm() {
   const mealId = crypto.randomUUID();
@@ -274,6 +268,14 @@ function render() {
     account ? '個人設定，' + account.nickname : '登入或建立旅人帳號'
   );
   $('#mode').setAttribute('aria-checked', String(demoMode));
+  const coins = data.personal?.coins ?? 0;
+  $('#hud-coins').textContent = String(coins);
+  $('#wardrobe-button').setAttribute(
+    'aria-label',
+    `森林裝扮，目前有 ${coins} 枚金幣`
+  );
+  $('#wardrobe-button').disabled = loading || readError;
+  applyForestAppearance(data.personal?.equipped);
   $('#reset-demo').hidden = !demoMode;
   $('#cards').innerHTML = places
     .map(
@@ -284,6 +286,8 @@ function render() {
   if (sheet.dataset.room) renderRoom(place);
   else panel.replaceChildren();
   decorate();
+  refreshStarLetter();
+  refreshWardrobe();
 }
 const sheet = $('#sheet');
 let scopeTimer;
@@ -377,6 +381,9 @@ document.addEventListener('click', async (e) => {
   }
   const id = target.dataset.id;
   switch (target.dataset.action) {
+    case 'wardrobe':
+      openWardrobe();
+      break;
     case 'close':
       modal.close();
       break;
