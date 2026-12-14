@@ -4,6 +4,14 @@ function paintForestDecor(canvas, decor) {
   canvas.height = 68;
   const ctx = canvas.getContext('2d');
   if (!ctx || decor === 'none') return;
+  if (forestIllustrations[decor]) {
+    ctx.fillStyle = '#1d213576';
+    ctx.beginPath();
+    ctx.ellipse(38, 60, 31, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    illustrate(ctx, decor, 6, 0, 64, 64);
+    return;
+  }
   function block(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
@@ -101,14 +109,24 @@ function applyForestAppearance(equipped = {}) {
   const world = document.getElementById('world');
   const { background = 'midnight', outfit = 'traveler', decor = 'none' } = equipped;
   world.classList.add('forest-art');
-  world.dataset.background = background;
+  if (world.dataset.background !== background) {
+    world.dataset.background = background;
+    addSky(world, background);
+    window.dispatchEvent(new Event('forestoutfit'));
+  }
+  const effect = equipped.effect || 'quiet';
+  if (world.dataset.effect !== effect) world.querySelector('.forest-effect')?.remove();
+  world.dataset.effect = effect;
+  document.getElementById('play-effect').hidden = effect === 'quiet';
+  const accessory = equipped.accessory || 'bare';
   if (world.dataset.decor !== decor) {
     world.querySelector('.forest-props')?.remove();
     if (decor !== 'none') world.insertBefore(createForestProps(decor), document.getElementById('landmarks'));
     world.dataset.decor = decor;
   }
-  if (world.dataset.outfit !== outfit) {
+  if (world.dataset.outfit !== outfit || world.dataset.accessory !== accessory) {
     world.dataset.outfit = outfit;
+    world.dataset.accessory = accessory;
     window.dispatchEvent(new Event('forestoutfit'));
   }
 }
@@ -122,12 +140,13 @@ function renderForestPreview(container, equipped = {}) {
   const landscape = document.createElement('div');
   landscape.className = 'terrain';
   scene.append(landscape);
+  addSky(scene, background);
   if (decor !== 'none') scene.append(createForestProps(decor));
   const sprite = document.createElement('canvas');
   sprite.width = 26;
   sprite.height = 34;
   sprite.className = 'preview-traveler';
-  paintTraveler(sprite, 'down', 0, outfit);
+  paintTraveler(sprite, 'down', 0, outfit, equipped.accessory);
   scene.append(sprite);
   container.classList.add('forest-preview');
   container.replaceChildren(scene);

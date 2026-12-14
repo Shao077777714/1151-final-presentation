@@ -75,12 +75,15 @@ const outfitColors = {
   plum: { ...travelerColors, t: '#583356', g: '#954b82', m: '#d394b7', l: '#ffe0d0', p: '#49385b' }
 };
 
-function paintTraveler(canvas, facing, step, outfit = 'traveler') {
+function paintTraveler(canvas, facing, step, outfit = 'traveler', accessory = 'bare') {
+  // Reserve space above the hood for tall accessories without shifting the boots.
+  if (canvas.height !== 42) canvas.height = 42;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const colors = outfitColors[outfit] || travelerColors;
-  ctx.clearRect(0, 0, 26, 34);
+  ctx.clearRect(0, 0, 26, 42);
   ctx.save();
+  ctx.translate(0, 8);
   if (facing === 'left') {
     ctx.translate(26, 0);
     ctx.scale(-1, 1);
@@ -130,5 +133,6 @@ function paintTraveler(canvas, facing, step, outfit = 'traveler') {
   rect(21, 23 + bob, 3, 4, 'a');
   rect(22, 24 + bob, 1, 2, 'w');
   rect(20, 27 + bob, 5, 1, 'o');
+  if (accessory !== 'bare') illustrate(ctx, accessory, 2, -8 + bob, 22, 18);
   ctx.restore();
 }

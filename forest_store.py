@@ -8,7 +8,8 @@ MOODS = ("平靜", "開心", "期待", "低落", "疲倦")
 MENTORS = ("榆木導師", "杉葉輔導員")
 SLOTS = ("10:00", "13:30", "15:00")
 REPLY_REWARD = 5
-DEFAULT_ITEMS = {"background": "midnight", "outfit": "traveler", "decor": "none"}
+DEFAULT_ITEMS = {"background": "midnight", "outfit": "traveler", "decor": "none",
+                 "accessory": "bare", "effect": "quiet"}
 CATALOG = {item["id"]: item for item in json.loads(
     (Path(__file__).resolve().parent / "site" / "wardrobe-catalog.json").read_text(encoding="utf-8")
 )}

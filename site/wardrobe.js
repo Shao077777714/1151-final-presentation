@@ -1,15 +1,17 @@
 const wardrobeCategories = {
   background: '背景',
   outfit: '服裝',
-  decor: '裝飾'
+  accessory: '配件',
+  decor: '裝飾',
+  effect: '特效'
 };
 
 const wardrobeCoin = '<span class="wardrobe-coin" aria-hidden="true">✦</span>';
 let wardrobeView;
 
-function openWardrobe() {
+function openWardrobe(initialItem) {
   openDialog(
-    '森林裝扮',
+    '裝扮商城',
     `<section class="wardrobe">
       <div class="wardrobe-purse" aria-label="金幣餘額">${wardrobeCoin}<b data-balance>—</b><span>金幣</span></div>
       <p class="wardrobe-loading" role="status">正在打開裝扮收藏…</p>
@@ -21,9 +23,16 @@ function openWardrobe() {
         </figure>
         <section class="wardrobe-inventory" aria-label="裝扮收藏">
           <div class="wardrobe-categories" role="group" aria-label="裝扮類別">
-            ${Object.entries(wardrobeCategories).map(([key, label]) =>
-              `<button type="button" data-category="${key}" aria-pressed="false">${label}</button>`
-            ).join('')}
+            ${Object.entries(wardrobeCategories)
+              .map(
+                ([key, label]) =>
+                  `<button type="button" data-category="${key}" aria-pressed="false">${label}</button>`
+              )
+              .join('')}
+          </div>
+          <div class="collection-header">
+            <label><input type="checkbox" class="owned-only"> 只看收藏</label>
+            <span class="collection-count"></span>
           </div>
           <div class="wardrobe-pieces" role="group" aria-label="選擇裝扮預覽"></div>
           <button class="wardrobe-apply gold" type="button"></button>
@@ -37,14 +46,23 @@ function openWardrobe() {
   const node = modal.querySelector('.wardrobe');
   const view = {
     node,
-    category: 'background',
-    selected: null,
+    category: initialItem?.category || 'background',
+    selected: initialItem?.id || null,
     catalog: null,
     catalogError: false,
     busy: false,
     message: ''
   };
   wardrobeView = view;
+  node.querySelector('.owned-only').onchange = () => {
+    view.selected = null;
+    view.message = '';
+    refreshWardrobe();
+  };
+  if (!usingAccount() && !demoMode) {
+    node.querySelector('.wardrobe-earn').innerHTML =
+      '<span>登入後可回信賺金幣，展示模式也可試玩。</span>';
+  }
   node.querySelector('.wardrobe-apply').onclick = () => saveWardrobeSelection(view);
   node.querySelector('.wardrobe-retry').onclick = async (event) => {
     const retry = event.currentTarget;
@@ -73,8 +91,13 @@ function openWardrobe() {
 }
 
 function currentWardrobe(view) {
-  return view && view === wardrobeView && view.node.isConnected &&
-    modal.open && modal.dataset.room === 'wardrobe';
+  return (
+    view &&
+    view === wardrobeView &&
+    view.node.isConnected &&
+    modal.open &&
+    modal.dataset.room === 'wardrobe'
+  );
 }
 
 async function fetchWardrobeItems(view) {
@@ -93,9 +116,12 @@ function wardrobePieceMarkup(item) {
   let swatch;
   if (item.category === 'background')
     swatch = `<span class="forest-art" data-background="${id}"><i class="terrain"></i></span>`;
-  else if (item.category === 'outfit')
-    swatch = '<canvas width="26" height="34"></canvas>';
-  else if (item.id !== 'none')
+  else if (item.category === 'outfit') swatch = '<canvas width="26" height="34"></canvas>';
+  else if (item.category === 'effect' && item.id !== 'quiet')
+    swatch = '<canvas class="effect-icon" width="160" height="120"></canvas>';
+  else if (item.category === 'accessory' && item.id !== 'bare')
+    swatch = '<canvas width="80" height="80"></canvas>';
+  else if (item.category === 'decor' && item.id !== 'none')
     swatch = '<canvas width="76" height="68"></canvas>';
   else swatch = '<i class="wardrobe-empty-mark"></i>';
   return `<button type="button" class="wardrobe-piece" data-piece="${id}" aria-pressed="false">
@@ -114,12 +140,19 @@ function refreshWardrobe() {
   status.textContent = unavailable ? '裝扮收藏暫時無法讀取。' : '正在打開裝扮收藏…';
   node.querySelector('.wardrobe-retry').hidden = !unavailable;
   node.querySelector('.wardrobe-layout').hidden = pending || unavailable;
-  node.querySelector('[data-balance]').textContent = data.personal && !readError && !loading
-    ? String(data.personal.coins) : '—';
+  node.querySelector('[data-balance]').textContent =
+    data.personal && !readError && !loading ? String(data.personal.coins) : '—';
   if (unavailable || pending) return;
 
   const { coins, equipped, owned } = data.personal;
-  const pieces = catalog.filter((item) => item.category === category);
+  const ownedOnly = node.querySelector('.owned-only');
+  ownedOnly.disabled = view.busy;
+  const pieces = catalog.filter(
+    (item) => item.category === category && (!ownedOnly.checked || owned.includes(item.id))
+  );
+  const collection = catalog.filter((item) => item.collection);
+  node.querySelector('.collection-count').textContent =
+    `星願收藏　${collection.filter((item) => owned.includes(item.id)).length} / ${collection.length}`;
   const selected = pieces.find((item) => item.id === (view.selected || equipped[category])) || pieces[0];
   if (!selected) return;
   view.selected = selected.id;
@@ -128,29 +161,45 @@ function refreshWardrobe() {
     tab.disabled = view.busy;
   }
   const list = node.querySelector('.wardrobe-pieces');
-  if (list.dataset.category !== category) {
-    list.dataset.category = category;
+  const listKey = pieces.map((item) => item.id).join(',');
+  if (list.dataset.items !== listKey) {
+    list.dataset.items = listKey;
     list.innerHTML = pieces.map(wardrobePieceMarkup).join('');
     for (const button of list.children) {
+      if (category === 'background') {
+        addSky(button.querySelector('.forest-art'), button.dataset.piece);
+        continue;
+      }
       const canvas = button.querySelector('canvas');
       if (!canvas) continue;
       if (category === 'outfit') paintTraveler(canvas, 'down', 0, button.dataset.piece);
+      else if (category === 'accessory')
+        illustrate(canvas.getContext('2d'), button.dataset.piece, 1, 1, 78, 78);
+      else if (category === 'effect') paintEffect(canvas, button.dataset.piece, 0.55);
       else paintForestDecor(canvas, button.dataset.piece);
     }
+    const activeButton = Array.from(list.children).find(
+      (button) => button.dataset.piece === selected.id
+    );
+    list.scrollTop = activeButton ? activeButton.offsetTop - list.offsetTop : 0;
   }
   for (const [index, button] of [...list.children].entries()) {
     const piece = pieces[index];
     const active = equipped[category] === piece.id;
     button.disabled = view.busy;
     button.setAttribute('aria-pressed', String(piece.id === selected.id));
-    button.querySelector('small').textContent = active ? '使用中' :
-      owned.includes(piece.id) ? '已收藏' : `${piece.price} 金幣`;
+    button.querySelector('small').textContent = active
+      ? '使用中'
+      : owned.includes(piece.id)
+        ? '已收藏'
+        : `${piece.price} 金幣`;
   }
   const applied = equipped[category] === selected.id;
   const collected = owned.includes(selected.id);
   const missing = collected ? 0 : Math.max(0, selected.price - coins);
   const preview = node.querySelector('.wardrobe-landscape');
   renderForestPreview(preview, { ...equipped, [category]: selected.id });
+  if (category === 'effect') playForestEffect(preview, selected.id);
   node.querySelector('.wardrobe-preview-label').textContent = applied ? '目前裝扮' : '試裝預覽';
   node.querySelector('.wardrobe-piece-name').textContent = selected.name;
   const apply = node.querySelector('.wardrobe-apply');
@@ -173,8 +222,10 @@ async function saveWardrobeSelection(view) {
   try {
     await equipWardrobeItem(item.id);
     if (currentWardrobe(view)) {
-      view.message = `已套用「${item.name}」。`;
-      render();
+      view.message =
+        item.category === 'effect' && item.id !== 'quiet'
+          ? '回到森林，點「施放特效」即可重播。'
+          : `已套用「${item.name}」。`;
     }
   } catch (error) {
     if (currentWardrobe(view))

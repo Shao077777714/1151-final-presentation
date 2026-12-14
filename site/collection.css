@@ -1,0 +1,260 @@
+.forest-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 29%;
+  pointer-events: none;
+  mask-image: linear-gradient(black 51%, transparent 98%);
+}
+.forest-art .terrain::after {
+  background: linear-gradient(160deg, var(--sky-haze, transparent), transparent 80%);
+}
+.wardrobe-swatch .forest-sky {
+  height: 100%;
+  width: 240%;
+  max-width: none;
+  left: -70%;
+  mask-image: none;
+}
+.forest-preview .forest-sky {
+  height: 47%;
+  width: 142%;
+  left: -21%;
+  mask-image: linear-gradient(black 58%, transparent);
+}
+#walker > canvas:first-of-type {
+  height: 123.53%;
+  top: auto;
+  bottom: 0;
+}
+#world:not([data-accessory='bare']) #walker::before {
+  top: -15px;
+}
+#world .forest-sky {
+  mask-image: linear-gradient(black 25%, #000d 50%, transparent 93%);
+  image-rendering: auto;
+}
+.forest-preview .preview-traveler {
+  height: 53%;
+}
+#walker .forest-effect,
+.forest-preview > .forest-effect {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(365px, 85vw);
+  height: auto;
+  transform: translate(-50%, -65%);
+  z-index: 4;
+  pointer-events: none;
+  image-rendering: auto;
+}
+.forest-preview > .forest-effect {
+  width: auto;
+  height: 104%;
+  transform: translate(-50%, -50%);
+}
+#play-effect {
+  top: calc(var(--gutter) + 122px);
+  color: #ffdd96;
+}
+.station-object {
+  position: absolute;
+  pointer-events: auto;
+  width: 112px;
+  height: 103px;
+  padding: 0;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 5px 4px #1c122889);
+}
+.station-object canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.station-object:hover:not(:disabled) {
+  filter: drop-shadow(0 0 9px #ffdc8d) brightness(1.1);
+}
+.station-links,
+.wish-actions,
+.wish-footer,
+.collection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.station-links {
+  margin-top: 12px;
+}
+.station-links button {
+  flex: 1;
+  min-height: 43px;
+  border: 1px solid #d6b57c77;
+  border-radius: 5px;
+  background: #273e3f;
+  color: #ffe1a7;
+}
+#dialog[data-room='wish'] {
+  width: min(470px, calc(100% - 24px));
+  border: 1px solid #c5ab77;
+  background: linear-gradient(155deg, #253553, #10182a 76%);
+  border-radius: 13px;
+}
+#dialog[data-room='wish'] .dialog-inner {
+  padding: 22px;
+}
+#dialog[data-room='wish'] h2 {
+  margin-bottom: 15px;
+}
+.wish-scene {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse, #358f9566, transparent 65%),
+    url('./assets/room-stars.webp') center/cover;
+  border: 1px solid #ccb99175;
+  border-radius: 7px;
+  min-height: 195px;
+}
+.wish-orb {
+  width: 165px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 20px #5ff9ff77);
+}
+.wish-preview.forest-preview {
+  height: 220px;
+  aspect-ratio: auto;
+}
+.wish-count {
+  color: #eac786;
+  font-size: 0.9rem;
+  margin: 16px 0 7px;
+}
+.wish-message {
+  min-height: 54px;
+  color: #ffefd4;
+}
+.replay-wish {
+  padding: 3px 8px;
+  border: 1px solid #dcc79388;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #f6d480;
+}
+#world .forest-props canvas,
+#world .forest-props canvas + canvas {
+  top: 50%;
+}
+.wish-actions {
+  flex-wrap: wrap;
+}
+.wish-actions .gold {
+  flex: auto;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.wish-actions #discover:not(:only-child) {
+  background: #2a4e59;
+  color: #fff5e2;
+  border: 1px solid #6b9caa;
+}
+.wish-footer {
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: #c4ccdb;
+  margin-top: 16px;
+}
+.wish-footer button {
+  padding: 6px;
+  color: #ffdc8b;
+}
+.wardrobe-categories {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.collection-header {
+  font-size: 0.76rem;
+  color: #514632;
+}
+.collection-header label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.collection-header input {
+  width: 16px;
+  height: 16px;
+  accent-color: #285849;
+  margin: 0;
+}
+.wardrobe-inventory .wardrobe-pieces {
+  max-height: min(236px, 34dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  padding: 3px;
+  scrollbar-color: #778678 #ebdec3;
+  scrollbar-width: thin;
+}
+.wardrobe-piece:focus-visible {
+  outline-offset: -3px;
+}
+.wardrobe-swatch:has(.effect-icon) {
+  background: radial-gradient(#293953, #152139);
+}
+.wardrobe-swatch .effect-icon {
+  image-rendering: auto;
+}
+.wardrobe-frame .wardrobe-landscape .terrain {
+  background-position: center;
+  background-size: cover;
+}
+@media (max-width: 720px) {
+  #mode {
+    white-space: nowrap;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .brand h1 {
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  #play-effect {
+    top: calc(var(--gutter) + 105px);
+  }
+  .wardrobe-inventory .wardrobe-pieces {
+    max-height: clamp(125px, 28dvh, 226px);
+  }
+  .wardrobe-inventory .wardrobe-categories button {
+    font-size: 0.8rem;
+  }
+  .wardrobe-piece-label {
+    font-size: 0.77rem;
+  }
+  #dialog[data-room='wish'] .dialog-inner {
+    padding: 15px;
+  }
+}
+@media (max-width: 355px) {
+  .brand .emblem {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  #play-effect {
+    top: calc(var(--gutter) + 100px);
+  }
+  .wardrobe-entry {
+    min-height: 34px;
+  }
+  .wardrobe-inventory .wardrobe-pieces {
+    max-height: 130px;
+  }
+}

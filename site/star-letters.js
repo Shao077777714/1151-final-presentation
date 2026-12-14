@@ -19,7 +19,7 @@ function starDetails(id) {
         <div class="reply-tools"><small class="reply-reward"></small><button type="submit" class="gold">送出回信</button></div>
         <p class="reply-status" role="status"></p>
       </form>
-      <div class="letter-links">${btn('回到星空', 'close')}${btn('森林裝扮　›', 'wardrobe')}</div>
+      <div class="letter-links">${btn('回到星空', 'close')}${btn('裝扮商城　›', 'wardrobe')}</div>
     </section>`,
     '.close'
   );

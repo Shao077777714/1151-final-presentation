@@ -35,8 +35,9 @@ const objects = {
   booking: [1100, 149, 115, 65],
   ideas: [381, 648, 35, 62]
 };
+const destinations = [...places, ...stations];
 const markers = new Map();
-for (const place of places) {
+for (const place of destinations) {
   const spot = landmarks[place.id];
   const marker = document.createElement('button');
   marker.className = 'landmark';
@@ -48,6 +49,7 @@ for (const place of places) {
   marker.style.setProperty('--accent', place.accent);
   marker.innerHTML = `<span class="mark-symbol">${spot.symbol}</span><span>${place.name}</span>`;
   marker.onclick = () => approach(place);
+  if (place.station) addStationObject(place, spot, () => approach(place));
   $('#landmarks').append(marker);
   markers.set(place.id, marker);
   const dot = document.createElement('i');
@@ -63,7 +65,7 @@ function inRange(id) {
   return distance(player, landmarks[id]) < 75;
 }
 function updateLocation() {
-  const nearest = places.reduce((a, b) =>
+  const nearest = destinations.reduce((a, b) =>
     distance(player, landmarks[a.id]) <= distance(player, landmarks[b.id])
       ? a
       : b
@@ -108,6 +110,12 @@ function paint(animate = false, snap = false) {
   camera.x += (tx - camera.x) * blend;
   camera.y += (ty - camera.y) * blend;
   world.style.transform = `translate(${-camera.x * scale}px,${-camera.y * scale}px) scale(${scale})`;
+  const sky = world.querySelector('.forest-sky');
+  if (sky) {
+    sky.style.transform = `translate(${camera.x + vw / 2}px, ${camera.y}px) translateX(-50%)`;
+    sky.style.width = Math.max(vw, vh * 0.92) + 'px';
+    sky.style.height = vh * 0.29 + 'px';
+  }
   world.style.setProperty(
     '--leaf-x',
     reduced.matches ? '0px' : (160 - camera.x) * 0.014 + 'px'
@@ -127,9 +135,9 @@ function paint(animate = false, snap = false) {
       ? 1 + (Math.floor(walkingDistance / 13) % 2)
       : 0;
   const outfit = world.dataset.outfit || 'traveler';
-  const pose = facing + step + outfit;
+  const pose = facing + step + outfit + world.dataset.accessory;
   if (lastPose !== pose) {
-    paintTraveler(walker.querySelector('canvas'), facing, step, outfit);
+    paintTraveler(walker.querySelector('canvas'), facing, step, outfit, world.dataset.accessory);
     lastPose = pose;
   }
   $('#mini-player').style.left = (player.x / worldSize.w) * 100 + '%';
@@ -179,8 +187,14 @@ function gotoPoint(point) {
   start();
 }
 function approach(place) {
-  if (inRange(place.id)) location.hash = place.id;
+  if (inRange(place.id)) enterDestination(place);
   else gotoPoint(landmarks[place.id]);
+}
+function enterDestination(place) {
+  if (place.station) {
+    stop();
+    place.open();
+  } else location.hash = place.id;
 }
 function walk(dx, dy) {
   const x = player.x + dx,
@@ -288,12 +302,12 @@ window.addEventListener('keydown', (e) => {
   }
   if (key === 'e' && !e.repeat && nearby) {
     e.preventDefault();
-    location.hash = nearby.id;
+    enterDestination(nearby);
   }
 });
 window.addEventListener('keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
 $('#interact').onclick = () => {
-  if (nearby) location.hash = nearby.id;
+  if (nearby) enterDestination(nearby);
 };
 for (const b of document.querySelectorAll('#touch-pad button')) {
   b.onpointerdown = (e) => {

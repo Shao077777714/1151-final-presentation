@@ -178,6 +178,23 @@ class AccountsTest(unittest.TestCase):
         for item, response in zip(items, responses):
             self.assertEqual(item["id"] in state["owned"], response.status_code == 200)
 
+    def test_wish_collection_and_independent_equipment_slots(self):
+        collection = [item for item in CATALOG.values() if item.get("collection")]
+        self.assertEqual(len(collection), 100)
+        self.assertEqual(len({item["name"] for item in collection}), 100)
+        self.assertTrue(all(item["price"] == 5 for item in collection))
+        slots = {"background": "whale", "accessory": "bunny", "decor": "swing", "effect": "sparkler"}
+        for slot, item in slots.items():
+            star = self.add_star()
+            reply = {"action": "reply", "id": str(uuid4()), "starId": star, "text": "測試回信"}
+            self.assertEqual(self.post(self.birch, "forest", reply, self.b).status_code, 200)
+            response = self.post(self.birch, "forest", {"action": "equip", "item": item}, self.b)
+            self.assertEqual(response.json["data"]["personal"]["equipped"][slot], item)
+        state = self.load(self.birch, self.b)["personal"]
+        self.assertEqual(state["coins"], 0)
+        self.assertEqual(state["equipped"], {**DEFAULT_ITEMS, **slots})
+        self.assertEqual(self.load(self.alice, self.a)["personal"]["equipped"], DEFAULT_ITEMS)
+
     def test_previous_database_gets_new_tables_and_keeps_stars(self):
         star = self.add_star()
         # Recreate the schema state of a previously installed forest, in this test's temporary DB.

@@ -52,8 +52,8 @@ function day(offset = 0) {
 function initialPersonal() {
   return {
     coins: 0,
-    owned: ['midnight', 'traveler', 'none'],
-    equipped: { background: 'midnight', outfit: 'traveler', decor: 'none' }
+    owned: ['midnight', 'traveler', 'none', 'bare', 'quiet'],
+    equipped: { background: 'midnight', outfit: 'traveler', decor: 'none', accessory: 'bare', effect: 'quiet' }
   };
 }
 function seed(demo) {
@@ -193,6 +193,10 @@ async function transact(mode, change) {
         if (!places.every((p) => Array.isArray(result[p.id])))
           throw new Error('format');
         result.personal ??= initialPersonal();
+        for (const [category, id] of Object.entries(initialPersonal().equipped)) {
+          result.personal.equipped[category] ??= id;
+          if (!result.personal.owned.includes(id)) result.personal.owned.push(id);
+        }
         for (const star of result.stars) {
           // In the old demo only these three seeded stars came from other travellers.
           star.mine ??= !mode || !['sky1', 'sky2', 'sky3'].includes(star.id);

@@ -127,7 +127,7 @@ function showAccount(view = account ? 'profile' : 'login') {
   if (usingAccount() && !loading && !readError) {
     currentForm.insertAdjacentHTML(
       'beforebegin',
-      `<button type="button" class="passport-wardrobe" data-action="wardrobe"><span>森林裝扮</span><small>${data.personal.coins} 枚金幣　›</small></button>`
+      `<button type="button" class="passport-wardrobe" data-action="wardrobe"><span>裝扮商城</span><small>${data.personal.coins} 枚金幣　›</small></button>`
     );
     currentForm.insertAdjacentHTML(
       'beforebegin',

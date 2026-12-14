@@ -1,5 +1,7 @@
 # 星空森林素材
 
+- 星願系列 100 款的天空、人物配件、空地擺件與特效，及兩座廣場裝置，使用本專案的 Canvas 繪圖程式製作。圖形、色板及動作分別在 `site/skies.js`、`site/collection-art.js`、`site/effects.js`、`site/stations.js`。
+
 - 森林裝扮的收藏和佈置流程參考 [PicPet 手機版](https://apps.apple.com/tw/app/picpet/id6742077014)。旅人披風、月光花叢、林間暖燈及天空光影由本專案以 Canvas 和 CSS 繪製。
 
 - `site/assets/forest.webp` 由內建 OpenAI ImageGen 為本專案生成。生成主題為寬幅像素風森林夜景，以弦月、森林步道、望遠鏡、木屋、樹屋與螢火構成探索場景。

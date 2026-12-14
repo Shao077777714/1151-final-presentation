@@ -1,5 +1,7 @@
 // Coordinates use the 1536 × 1024 village illustration; each entrance is on the ground.
 const landmarks = {
+  shop: { x: 647, y: 690, label: [640, 557], symbol: '♧', description: '試穿服裝、配件，挑選自己的森林風景。' },
+  wish: { x: 905, y: 690, label: [912, 557], symbol: '✦', description: '免費揭曉一件星願收藏，喜歡再兌換。' },
   stars: {
     x: 776,
     y: 495,
@@ -145,6 +147,7 @@ function nearSegment(x, y, a, b, radius) {
   return (x - a[0] - t * dx) ** 2 + (y - a[1] - t * dy) ** 2 <= radius ** 2;
 }
 function walkable(x, y) {
+  if (y > 618 && y < 660 && (Math.abs(x - 640) < 44 || Math.abs(x - 912) < 36)) return false;
   if (x > 295 && x < 406 && y > 650 && y < 707) return false;
   return (
     inside(x, y, plaza) ||

@@ -272,7 +272,7 @@ function render() {
   $('#hud-coins').textContent = String(coins);
   $('#wardrobe-button').setAttribute(
     'aria-label',
-    `森林裝扮，目前有 ${coins} 枚金幣`
+    `裝扮商城，目前有 ${coins} 枚金幣`
   );
   $('#wardrobe-button').disabled = loading || readError;
   applyForestAppearance(data.personal?.equipped);
@@ -288,6 +288,7 @@ function render() {
   decorate();
   refreshStarLetter();
   refreshWardrobe();
+  refreshWish();
 }
 const sheet = $('#sheet');
 let scopeTimer;
@@ -381,6 +382,9 @@ document.addEventListener('click', async (e) => {
   }
   const id = target.dataset.id;
   switch (target.dataset.action) {
+    case 'wish':
+      openWish();
+      break;
     case 'wardrobe':
       openWardrobe();
       break;
