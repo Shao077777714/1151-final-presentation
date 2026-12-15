@@ -1,14 +1,19 @@
 // Coordinates use the 1536 × 1024 village illustration; each entrance is on the ground.
 const landmarks = {
   shop: {
-    x: 683, y: 707, label: [629, 532], symbol: '<i data-icon="hanger"></i>',
-    base: 680, height: 140, radius: 61,
+    x: 529, y: 657, label: [482, 498], symbol: '<i data-icon="hanger"></i>',
+    base: 619, height: 114, radius: 49,
     description: '試穿服裝、配件，挑選自己的森林風景。'
   },
   wish: {
-    x: 885, y: 705, label: [931, 543], symbol: '✦',
-    base: 681, height: 130, radius: 43,
+    x: 1017, y: 670, label: [1056, 522], symbol: '✦',
+    base: 637, height: 108, radius: 37,
     description: '免費揭曉一件星願收藏，喜歡再兌換。'
+  },
+  board: {
+    x: 1174, y: 690, label: [1206, 531], symbol: '▤',
+    base: 656, height: 118, radius: 54,
+    description: '查看校務、課程、活動與校園服務消息。'
   },
   stars: {
     x: 776,
@@ -41,7 +46,7 @@ const landmarks = {
   ideas: {
     x: 416,
     y: 710,
-    label: [384, 598],
+    label: [351, 590],
     symbol: '✉',
     description: '在紅色信箱旁，投遞校園改善提議。'
   }
@@ -154,7 +159,7 @@ function nearSegment(x, y, a, b, radius) {
   );
   return (x - a[0] - t * dx) ** 2 + (y - a[1] - t * dy) ** 2 <= radius ** 2;
 }
-const stalls = [landmarks.shop, landmarks.wish];
+const stalls = [landmarks.shop, landmarks.wish, landmarks.board];
 function walkable(x, y) {
   // The painted bases are shallow ovals. Leave the path behind each stall open.
   for (const { label, base, radius } of stalls) {

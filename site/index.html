@@ -15,6 +15,9 @@
     <link rel="stylesheet" href="./appearance.css" />
     <link rel="stylesheet" href="./wardrobe.css" />
     <link rel="stylesheet" href="./collection.css" />
+    <link rel="stylesheet" href="./campus.css" />
+    <link rel="stylesheet" href="./school-console.css" />
+    <link rel="stylesheet" href="./school-mail.css" />
     <script src="./icons.js" defer></script>
     <script src="./data.js" defer></script>
     <script src="./account.js" defer></script>
@@ -25,6 +28,9 @@
     <script src="./traveler.js" defer></script>
     <script src="./skies.js" defer></script>
     <script src="./effects.js" defer></script>
+    <script src="./campus.js" defer></script>
+    <script src="./school-console.js" defer></script>
+    <script src="./school-mail.js" defer></script>
     <script src="./stations.js" defer></script>
     <script src="./appearance.js" defer></script>
     <script src="./app.js" defer></script>
@@ -61,6 +67,9 @@
           </div>
         </div>
         <nav aria-label="森林工具">
+          <button id="school-button" data-action="school" type="button" hidden>
+            <i data-icon="campus"></i><span>校方後台</span>
+          </button>
           <button
             id="account-button"
             type="button"
@@ -129,7 +138,9 @@
           <nav class="station-links" aria-label="廣場裝置">
             <button type="button" data-action="wardrobe">裝扮商城</button>
             <button type="button" data-action="wish">星願機</button>
+            <button type="button" data-action="board">校園布告欄</button>
           </nav>
+          <button class="school-shortcut" data-action="school" hidden></button>
         </section>
         <section id="guide" hidden>
           <div class="eyebrow">FIELD GUIDE</div>
@@ -148,8 +159,10 @@
             <dt>返回與快速前往</dt>
             <dd>
               按 Esc 返回森林，再從原地出發。按 M
-              或開啟區域地圖，可以直接選擇五個地標。
+              或開啟區域地圖，可以直接選擇地標及互動裝置。
             </dd>
+            <dt>校園布告欄與校方後台</dt>
+            <dd>到藍頂小屋前方的布告欄閱讀學校消息。從森林信箱投遞匿名提議、查看公開回覆，或切到「我的來信」收取老師的個別通知。校方可管理公告、回覆提議、寄信及調整師長約談時段。展示模式可試用後台，操作只影響本機的虛構資料。</dd>
             <dt>為自己的森林換裝</dt>
             <dd>
               點開別人的心情星，寫下匿名回覆。每顆星首次回覆可得 5

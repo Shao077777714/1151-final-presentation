@@ -7,7 +7,7 @@
   pointer-events: auto;
   transition: opacity .18s ease-out;
 }
-.station-object canvas {
+.station-object :is(canvas, img) {
   position: relative;
   display: block;
   width: auto;
@@ -41,11 +41,11 @@
 .station-object.occluding, .landmark.occluding {
   opacity: .44;
 }
-.station-object.near canvas {
+.station-object.near :is(canvas, img) {
   filter: drop-shadow(0 0 6px #ffe49b8c) brightness(1.13);
 }
-.station-object:hover:not(:disabled) canvas,
-.station-object:focus-visible canvas {
+.station-object:hover:not(:disabled) :is(canvas, img),
+.station-object:focus-visible :is(canvas, img) {
   filter: drop-shadow(0 0 6px #ffe7a2a3) brightness(1.06);
 }
 .landmark {

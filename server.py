@@ -12,7 +12,18 @@ from uuid import uuid4
 from flask import Flask, g, jsonify, request, send_from_directory
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from forest_store import MOODS, SCHEMA, Problem, choice, field, forest, mutate, public_profile
+from forest_store import (
+    MOODS,
+    SCHEMA,
+    Problem,
+    choice,
+    field,
+    forest,
+    is_school_staff,
+    mutate,
+    public_profile,
+)
+from school_store import change_school_role, notices, school_mutate, school_view
 
 ROOT = Path(__file__).resolve().parent
 COOKIE = "forest_session"
@@ -20,9 +31,7 @@ LIFETIME = 30 * 24 * 3600
 DUMMY_HASH = generate_password_hash(secrets.token_urlsafe(32))
 
 
-def create_app(database=None):
-    app = Flask(__name__, static_folder=None)
-    app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+def initialize_database(database=None):
     path = Path(database or os.environ.get("FOREST_DB", ROOT/"instance"/"forest.sqlite3")).resolve()
     if path.is_relative_to(ROOT/"site"):
         raise ValueError("Keep the database outside the static site directory.")
@@ -30,6 +39,13 @@ def create_app(database=None):
     with closing(sqlite3.connect(path)) as conn:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(SCHEMA)
+    return path
+
+
+def create_app(database=None):
+    app = Flask(__name__, static_folder=None)
+    app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+    path = initialize_database(database)
 
     def db():
         if "db" not in g:
@@ -113,7 +129,7 @@ def create_app(database=None):
         db().execute("DELETE FROM sessions WHERE token_hash=? OR expires<=?", (token_hash(), now))
         db().execute("INSERT INTO sessions VALUES(?,?,?)",
                      (hashlib.sha256(token.encode()).hexdigest(), user["id"], now+LIFETIME))
-        response = jsonify(user=public_profile(user))
+        response = jsonify(user=public_profile(db(), user))
         response.set_cookie(COOKIE, token, max_age=LIFETIME, httponly=True, samesite="Lax",
                             secure=request.is_secure or os.environ.get("FOREST_HTTPS") == "1", path="/")
         return response
@@ -121,7 +137,7 @@ def create_app(database=None):
     @app.get("/api/session")
     def session():
         user = active_user(False)
-        return jsonify(user=public_profile(user) if user else None)
+        return jsonify(user=public_profile(db(), user) if user else None)
 
     @app.post("/api/register")
     def register():
@@ -175,7 +191,7 @@ def create_app(database=None):
             user = active_user()
             db().execute("UPDATE users SET nickname=?,mood=? WHERE id=?",
                          (field(obj, "nickname", 24), choice(obj.get("mood"), MOODS), user["id"]))
-            return jsonify(user=public_profile(active_user()))
+            return jsonify(user=public_profile(db(), active_user()))
 
     @app.post("/api/diary/import")
     def import_page():
@@ -197,6 +213,21 @@ def create_app(database=None):
                 mutate(db(), user["id"], request.get_json())
             return jsonify(data=forest(db(), user["id"]))
 
+    @app.get("/api/notices")
+    def campus_notices():
+        return jsonify(notices=notices(db()))
+
+    @app.route("/api/school", methods=["GET", "POST"])
+    def school():
+        with db():
+            db().execute("BEGIN IMMEDIATE" if request.method == "POST" else "BEGIN")
+            user = active_user()
+            if not is_school_staff(db(), user["id"]):
+                raise Problem("此帳號沒有校方管理權限。", 403)
+            if request.method == "POST":
+                school_mutate(db(), user, request.get_json())
+            return jsonify(school_view(db(), user["id"]))
+
     @app.get("/")
     @app.get("/<path:asset>")
     def site(asset="index.html"):
@@ -205,11 +236,30 @@ def create_app(database=None):
     return app
 
 
-if __name__ == "__main__":
+def main():
     import argparse
+
     from waitress import serve
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--host", default="127.0.0.1")
+    roles = parser.add_mutually_exclusive_group()
+    roles.add_argument("--grant-school", metavar="EMAIL", help="授予已確認的帳號校方管理權限")
+    roles.add_argument("--revoke-school", metavar="EMAIL", help="撤銷校方管理權限")
     args = parser.parse_args()
+    if args.grant_school is not None or args.revoke_school is not None:
+        grant = args.grant_school is not None
+        try:
+            with closing(sqlite3.connect(initialize_database(), timeout=10)) as conn, conn:
+                conn.execute("PRAGMA foreign_keys=ON")
+                conn.execute("BEGIN IMMEDIATE")
+                change_school_role(conn, args.grant_school if grant else args.revoke_school, grant)
+        except Problem as err:
+            parser.error(str(err))
+        print("已授予校方管理權限。" if grant else "已撤銷校方管理權限。")
+        return
     serve(create_app(), host=args.host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()

@@ -94,6 +94,26 @@ function updateLocation() {
       station.classList.toggle('near', spot === landmarks[nearby?.id]);
   }
 }
+// Mobile cameras cannot see both verges at once. Keep the original walk-to
+// button reachable as an edge sign until its station comes into view.
+function positionStationSign(marker, spot, width, height, rows) {
+  const [x, y] = spot.label;
+  const sx = (x - camera.x) * camera.scale;
+  const margin = marker.dataset.place === 'board' ? 59 : 52;
+  const portrait = width < height && height >= 560;
+  const side = portrait && sx < margin ? 'left' : portrait && sx > width - margin ? 'right' : '';
+  if (side) {
+    const edge = side === 'left' ? margin : width - margin;
+    const row = rows[side]++;
+    marker.style.left = camera.x + edge / camera.scale + 'px';
+    marker.style.top = camera.y + (height * .61 + row * 42) / camera.scale + 'px';
+    marker.dataset.edge = side;
+  } else if (marker.dataset.edge) {
+    delete marker.dataset.edge;
+    marker.style.left = x + 'px';
+    marker.style.top = y + 'px';
+  }
+}
 function paint(animate = false, snap = false) {
   const w = stage.clientWidth,
     h = stage.clientHeight;
@@ -117,12 +137,15 @@ function paint(animate = false, snap = false) {
   camera.x += (tx - camera.x) * blend;
   camera.y += (ty - camera.y) * blend;
   world.style.transform = `translate(${-camera.x * scale}px,${-camera.y * scale}px) scale(${scale})`;
+  const rows = { left: 0, right: 0 };
   for (const [spot, station] of stationObjects) {
     station.classList.toggle('in-front', player.y < spot.base - 12);
     const behind = player.y < spot.base - 12 && player.y > spot.base - spot.height &&
       Math.abs(player.x - spot.label[0]) < spot.radius + 8;
     station.classList.toggle('occluding', behind);
-    markers.get(station.dataset.station).classList.toggle('occluding', behind);
+    const marker = markers.get(station.dataset.station);
+    marker.classList.toggle('occluding', behind);
+    positionStationSign(marker, spot, w, h, rows);
   }
   world.style.setProperty(
     '--leaf-x',

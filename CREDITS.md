@@ -1,5 +1,13 @@
 # 星空森林素材
 
+## 校園布告欄
+
+`site/assets/campus-board.webp` 由內建 OpenAI ImageGen 生成，保留透明背景，供村莊互動裝置及公告視窗共用。生成提示詞如下。
+
+> One original inventory environment sprite for an HD pixel-art JRPG night-time woodland village. A charming free-standing SCHOOL BULLETIN BOARD, a slightly wider-than-tall silhouette, near frontal, slight elevated viewing angle, two heavy carved walnut wood legs, a peaked mossy teal-blue tile roof with a golden four point star finial, a warm illuminated brass lantern at the left, a few ivy leaves and tiny purple flowers at the feet. Prominent honey brown corkboard with three distinct pinned cream parchment notices, one small red wax seal, one pale blue note. No legible text, just a few fine drawn ink marks. Saturated warm light pools on the timber, rich midnight-blue shaded edges, subtly outlined, fine miniature hand-pixelled details with crisp clusters, enough contrast to read at 125px. A single complete prop occupying most of a square transparent image, narrow clear margins, both feet visible on the same baseline. No people, no landscape, no sky, no ground slab, no scenery or other objects, no captions, no UI. Transparent background.
+
+## 森林與星願系列
+
 - 星願系列包含 20 幅遠景、25 款頭飾、25 件擺飾與 30 種特效。圖像使用內建 OpenAI ImageGen 生成，`site/collection-art.js` 與 `site/skies.js` 負責裁切及定位。煙火、仙女棒等特效由 `site/effects.js` 以 Canvas 繪製。兩幅 SVG 遮罩按村莊樹梢與湖畔山稜的位置繪製，分別供探索及試穿使用。
 
 - 森林裝扮的收藏和佈置流程參考 [PicPet 手機版](https://apps.apple.com/tw/app/picpet/id6742077014)。旅人披風、步行動作與天空光影由本專案以 Canvas 和 CSS 繪製。

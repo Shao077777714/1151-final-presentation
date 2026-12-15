@@ -3,6 +3,8 @@ const roomView = {
   date: '',
   mentor: '',
   openLetter: false,
+  inbox: false,
+  privateLetter: null,
   diaryId: null,
   newStar: null
 };
@@ -19,7 +21,7 @@ const roomMeta = {
   },
   ideas: {
     en: 'FOREST POST OFFICE',
-    instruction: '拆開一封校園來信，為認同的提議蓋章。'
+    instruction: '公開提議可附議，老師寄來的個別通知請到「我的來信」查看。'
   }
 };
 function resetRoomView() {
@@ -28,6 +30,8 @@ function resetRoomView() {
     date: '',
     mentor: '',
     openLetter: false,
+    inbox: false,
+    privateLetter: null,
     diaryId: null,
     newStar: null
   });
@@ -128,10 +132,10 @@ function bookingRoom() {
     .join('');
   let content = `<div class="oracle-deck">${cards}</div>`;
   if (roomView.mentor) {
-    if (!roomView.date) {
+    if (!roomView.date || roomView.date < schoolDay(1) || roomView.date > schoolDay(14)) {
       let n = 1;
-      while (n <= 14 && !allowedSlots(roomView.mentor, day(n)).length) n++;
-      roomView.date = day(n);
+      while (n <= 14 && !allowedSlots(roomView.mentor, schoolDay(n)).length) n++;
+      roomView.date = schoolDay(n > 14 ? 1 : n);
     }
     const choices = allowedSlots(roomView.mentor, roomView.date);
     const slots = choices
@@ -142,7 +146,7 @@ function bookingRoom() {
             b.date === roomView.date &&
             b.time === time
         );
-        return `<button class="slot" data-room="reserve" data-id="${time}" ${used ? 'disabled' : ''}>${time}${used ? '<small>已預約</small>' : ''}</button>`;
+        return `<button class="slot" data-room="reserve" data-id="${esc(time)}" ${used ? 'disabled' : ''}>${esc(time)}${used ? '<small>已預約</small>' : ''}</button>`;
       })
       .join('');
     const available = choices.some(
@@ -154,7 +158,7 @@ function bookingRoom() {
             b.time === time
         )
     );
-    content = `<div class="schedule-card"><div class="schedule-head"><strong>${esc(roomView.mentor)}</strong>${roomButton('deck', '重選師長', '', 'text-button')}</div><label for="visit-date">選擇約談日期<input id="visit-date" type="date" min="${day(1)}" max="${day(14)}" value="${esc(roomView.date)}"></label><div class="slots">${slots}</div><p class="helper">${available ? '點選時段，確認這次模擬約談。' : '這天沒有可用時段，請改選日期或師長。'}</p></div>`;
+    content = `<div class="schedule-card"><div class="schedule-head"><strong>${esc(roomView.mentor)}</strong>${roomButton('deck', '重選師長', '', 'text-button')}</div><label for="visit-date">選擇約談日期（台灣時間）<input id="visit-date" type="date" min="${schoolDay(1)}" max="${schoolDay(14)}" value="${esc(roomView.date)}"></label><div class="slots">${slots}</div><p class="helper">${available ? '點選時段，確認這次模擬約談。' : '這天沒有可用時段，請改選日期或師長。'}</p></div>`;
   }
   return `<div class="tree-stage play-area">${content}</div>${roomFoot('虛構師長 · 模擬約談', roomButton('appointments', `我的約談（${mine.length}）`, '', 'gold'))}`;
 }
@@ -170,7 +174,7 @@ function reserveSlot(time) {
     '送出約談申請',
     (s) => {
       if (
-        !allowedSlots(mentor, date).includes(time) ||
+        !allowedSlots(mentor, date, s.availability).includes(time) ||
         s.booking.some(
           (b) => b.mentor === mentor && b.date === date && b.time === time
         )
@@ -189,6 +193,16 @@ function reserveSlot(time) {
   );
 }
 function mailRoom() {
+  const letters = data.letters || [];
+  const unread = letters.filter((item) => !item.read).length;
+  const tabs = `<nav class="mail-tabs" aria-label="信件類別">
+    <button type="button" data-room="proposals" aria-pressed="${!roomView.inbox}">匿名提議</button>
+    <button type="button" data-room="inbox" aria-pressed="${roomView.inbox}">我的來信${unread && !roomView.privateLetter ? ' · ' + unread : ''}</button>
+  </nav>`;
+  if (roomView.inbox) {
+    const back = roomView.privateLetter ? roomButton('inbox', '‹ 回到來信', '', 'gold') : '';
+    return tabs + studentMail() + roomFoot(`✉　${letters.length} 封個別通知`, back);
+  }
   if (roomView.openLetter) {
     const index = data.ideas.findIndex(
       (idea) => idea.id === roomView.openLetter
@@ -208,9 +222,9 @@ function mailRoom() {
     : '';
   const opened =
     letter && roomView.openLetter
-      ? `<article class="letter-paper"><div class="letter-head"><span>匿名校園來信</span><span class="postmark">${esc(letter.status)}</span></div><p>${esc(letter.text)}</p><div class="letter-sign">${btn(`${letter.voted ? '已附議' : '蓋章附議'} · ${letter.votes}`, 'vote', letter.id, 'stamp-button', letter.voted)}${roomButton('fold', '收起信件', '', 'text-button')}</div></article>`
+      ? `<article class="letter-paper"><div class="letter-head"><span>匿名校園來信</span><span class="postmark">${esc(letter.status)}</span></div><p tabindex="0">${esc(letter.text)}${letter.reply ? `<span class="official-reply"><b>校方回覆</b>${esc(letter.reply)}</span>` : ''}</p><div class="letter-sign">${btn(`${letter.voted ? '已附議' : '蓋章附議'} · ${letter.votes}`, 'vote', letter.id, 'stamp-button', letter.voted)}${roomButton('fold', '收起信件', '', 'text-button')}</div></article>`
       : '';
-  return `<div class="post-stage play-area">${opened || envelope || emptyProp('信箱目前是空的。投進第一封校園提議吧。')}${btn('✎　投遞提議', 'new-idea', '', 'mail-slot-action')}</div>${roomFoot(`✉　${data.ideas.length} 封匿名來信`, pageControls(count, '封'))}`;
+  return tabs + `<div class="post-stage play-area">${opened || envelope || emptyProp('信箱目前是空的。投進第一封校園提議吧。')}${btn('✎　投遞提議', 'new-idea', '', 'mail-slot-action')}</div>${roomFoot(`✉　${data.ideas.length} 封匿名來信`, pageControls(count, '封'))}`;
 }
 function renderRoom(place) {
   const painters = {
@@ -230,10 +244,21 @@ function renderRoom(place) {
         )
       : painters[place.id]();
   const meta = roomMeta[place.id];
-  panel.innerHTML = `<header class="room-heading"><div class="room-kicker"><span>✧</span> ${meta.en}</div><h2 id="module-title">${place.name}</h2><p>${meta.instruction}</p></header>${content}<span class="data-mark">${demoMode ? '虛構展示' : usingAccount() ? '帳號保存' : '本機原型'}</span>`;
+  const instruction = place.id === 'ideas' && roomView.inbox
+    ? '個別通知只送給你。打開信件後，寄件老師會看到已讀狀態。'
+    : meta.instruction;
+  panel.innerHTML = `<header class="room-heading"><div class="room-kicker"><span>✧</span> ${meta.en}</div><h2 id="module-title">${place.name}</h2><p>${instruction}</p></header>${content}<span class="data-mark">${demoMode ? '虛構展示' : usingAccount() ? '帳號保存' : '本機原型'}</span>`;
 }
 function handleRoomAction(action, id) {
   switch (action) {
+    case 'read-letter':
+      void readTeacherLetter(id);
+      return;
+    case 'proposals':
+    case 'inbox':
+      roomView.inbox = action === 'inbox';
+      roomView.privateLetter = null;
+      break;
     case 'previous':
     case 'next':
       roomView.page += action === 'next' ? 1 : -1;
@@ -250,6 +275,7 @@ function handleRoomAction(action, id) {
       roomView.openLetter = false;
       break;
     case 'mentor':
+      if (roomView.mentor !== id) roomView.date = '';
       roomView.mentor = id;
       break;
     case 'deck':

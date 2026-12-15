@@ -49,6 +49,28 @@ function day(offset = 0) {
   date.setDate(date.getDate() + offset);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+// Match the server's campus calendar even for a traveller in another time zone.
+function schoolDay(offset = 0) {
+  return new Date(Date.now() + (offset * 24 + 8) * 3600000).toISOString().slice(0, 10);
+}
+function campusDemo() {
+  const at = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  return {
+    availability: [],
+    notices: [
+      { id: 'demo-library', title: '期末週，圖書館陪你多讀一會兒', category: '服務', pinned: true, at: at(3),
+        text: '期末週期間，圖書館一樓自習區延長開放至晚上十點。\n\n晚間八點後請從東側入口刷學生證入館。討論報告的同學可以向服務台借用二樓小組討論室。' },
+      { id: 'demo-exhibit', title: '星光草地成果展開放報名', category: '活動', pinned: false, at: at(6),
+        text: '歡迎帶著這學期最想分享的作品，一起到草地上辦展。\n\n請由小組代表在週五放學前到學生活動中心登記攤位，並註明作品需要的插座數量。' },
+      { id: 'demo-mentor', title: '師生約談時段已更新', category: '校務', pinned: false, at: at(26),
+        text: '走上木梯進入占卜樹屋，點選師長的邀約卡，就可以查看未來兩週的開放時間。' }
+    ],
+    letters: [
+      { id: 'demo-welcome', title: '記得帶上你的期末作品', sender: mentors[0], at: at(5), read: false,
+        text: '旅人你好，\n\n下次見面時，記得帶上期末作品草稿，還有一個你想和我聊聊的問題。若要另外約時間，可以到占卜樹屋查看我的時段。' }
+    ]
+  };
+}
 function initialPersonal() {
   return {
     coins: 0,
@@ -63,11 +85,16 @@ function seed(demo) {
     diary: [],
     booking: [],
     ideas: [],
+    letters: [],
+    availability: [],
     personal: initialPersonal()
   };
   if (!demo) return empty;
   const ago = (n) => new Date(Date.now() - n * 60000).toISOString();
+  const firstWeekday = [1, 2, 3].map(schoolDay)
+    .find((date) => allowedSlots(mentors[0], date, []).length);
   return {
+    ...campusDemo(),
     personal: initialPersonal(),
     stars: [
       {
@@ -128,7 +155,7 @@ function seed(demo) {
       {
         id: 'sample-slot',
         mentor: mentors[0],
-        date: day(1),
+        date: firstWeekday,
         time: times[0],
         mine: false
       }
@@ -139,7 +166,8 @@ function seed(demo) {
         text: '希望在圖書館外增設幾個有遮雨棚的單車停放位置。',
         votes: 8,
         voted: false,
-        status: '討論中'
+        status: '討論中',
+        reply: '已請總務處查看圖書館外的空間，確認不會影響行人動線後，再公布規劃。'
       }
     ]
   };
@@ -202,8 +230,17 @@ async function transact(mode, change) {
           star.mine ??= !mode || !['sky1', 'sky2', 'sky3'].includes(star.id);
           star.replies ??= [];
         }
+        const migrate = !result.letters || !result.availability || (mode && !result.notices);
+        if (migrate) {
+          const defaults = mode ? campusDemo() : { letters: [], availability: [] };
+          for (const [name, value] of Object.entries(defaults)) result[name] ??= value;
+          for (const idea of result.ideas) {
+            if (idea.status === '待討論') idea.status = '待處理';
+            idea.reply ??= '';
+          }
+        }
         if (change) change(result);
-        if (change || request.result === undefined) store.put(result, key);
+        if (change || migrate || request.result === undefined) store.put(result, key);
       } catch (error) {
         problem = error;
         transaction.abort();
@@ -311,8 +348,10 @@ async function updateData(change) {
   }
   updates?.postMessage(dataKey(mode));
 }
-function allowedSlots(mentor, date) {
-  if (!mentors.includes(mentor) || date < day(1) || date > day(14)) return [];
-  const weekday = new Date(date + 'T12:00:00').getDay();
-  return weekday === 0 || weekday === 6 ? [] : times;
+function allowedSlots(mentor, date, availability = data.availability) {
+  if (!mentors.includes(mentor) || date < schoolDay(1) || date > schoolDay(14)) return [];
+  const override = availability?.find((s) => s.mentor === mentor && s.date === date);
+  if (override) return [...override.times];
+  const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
+  return weekday === 0 || weekday === 6 ? [] : [...times];
 }

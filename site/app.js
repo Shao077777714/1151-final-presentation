@@ -235,7 +235,8 @@ function newIdea() {
   const ideaId = crypto.randomUUID();
   form(
     '投遞校園提議',
-    '提議以匿名方式呈現，請描述你希望改善的事情。',
+    usingAccount() ? '提議與校方回覆會公開顯示。請勿寫入姓名、學號或其他個人資料。' :
+      demoMode ? '這封匿名提議只會出現在本機的校方體驗中。' : '本機提議只保存在此瀏覽器。如需送給校方，請先登入。',
     area('改善提議', 400),
     '投遞提議',
     (s, v) => {
@@ -244,7 +245,8 @@ function newIdea() {
         text: content(v, 'text', 400),
         votes: 0,
         voted: false,
-        status: '待討論'
+          status: '待處理',
+          reply: ''
       });
       return { action: 'idea', id: s.ideas[0].id, text: s.ideas[0].text };
     },
@@ -285,6 +287,7 @@ function render() {
     .join('');
   if (sheet.dataset.room) renderRoom(place);
   else panel.replaceChildren();
+  syncCampusControls();
   decorate();
   refreshStarLetter();
   refreshWardrobe();
@@ -382,6 +385,12 @@ document.addEventListener('click', async (e) => {
   }
   const id = target.dataset.id;
   switch (target.dataset.action) {
+    case 'school':
+      openSchoolConsole();
+      break;
+    case 'board':
+      openNoticeBoard();
+      break;
     case 'wish':
       openWish();
       break;

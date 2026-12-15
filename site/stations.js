@@ -7,7 +7,8 @@ const stations = [
     station: true,
     open: openWardrobe
   },
-  { id: 'wish', name: '星願機', use: '探索星願收藏', accent: '#8ee9e2', station: true, open: openWish }
+  { id: 'wish', name: '星願機', use: '探索星願收藏', accent: '#8ee9e2', station: true, open: openWish },
+  { id: 'board', name: '校園布告欄', use: '閱讀學校公告', accent: '#f4d99d', station: true, open: openNoticeBoard }
 ];
 
 function addStationObject(place, spot, approachStation) {
@@ -20,9 +21,16 @@ function addStationObject(place, spot, approachStation) {
   button.style.top = spot.base + 'px';
   button.style.height = spot.height + 'px';
   button.onclick = approachStation;
-  const canvas = document.createElement('canvas');
-  paintStation(canvas, place.id);
-  button.append(canvas);
+  if (place.id === 'board') {
+    const board = new Image();
+    board.alt = '';
+    board.src = './assets/campus-board.webp';
+    button.append(board);
+  } else {
+    const canvas = document.createElement('canvas');
+    paintStation(canvas, place.id);
+    button.append(canvas);
+  }
   document.getElementById('landmarks').append(button);
   return button;
 }

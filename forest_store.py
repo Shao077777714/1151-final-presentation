@@ -61,9 +61,31 @@ CREATE TABLE IF NOT EXISTS votes (
  idea_id TEXT NOT NULL REFERENCES ideas(id), user_id TEXT NOT NULL REFERENCES users(id),
  PRIMARY KEY(idea_id,user_id)
 );
+CREATE TABLE IF NOT EXISTS school_staff (
+ user_id TEXT PRIMARY KEY REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS idea_feedback (
+ idea_id TEXT PRIMARY KEY REFERENCES ideas(id), status TEXT NOT NULL, reply TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS notices (
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL, category TEXT NOT NULL,
+ at TEXT NOT NULL, pinned INTEGER NOT NULL CHECK(pinned IN (0, 1))
+);
+CREATE TABLE IF NOT EXISTS school_letters (
+ id TEXT PRIMARY KEY, sender_id TEXT NOT NULL REFERENCES users(id),
+ recipient_id TEXT NOT NULL REFERENCES users(id), sender TEXT NOT NULL,
+ title TEXT NOT NULL, text TEXT NOT NULL, at TEXT NOT NULL,
+ is_read INTEGER NOT NULL DEFAULT 0 CHECK(is_read IN (0, 1))
+);
+CREATE INDEX IF NOT EXISTS letters_by_receiver ON school_letters(recipient_id);
+CREATE INDEX IF NOT EXISTS letters_by_sender ON school_letters(sender_id);
 CREATE TABLE IF NOT EXISTS bookings (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), mentor TEXT NOT NULL,
  date TEXT NOT NULL, time TEXT NOT NULL, UNIQUE(mentor,date,time)
+);
+CREATE TABLE IF NOT EXISTS mentor_days (
+ mentor TEXT NOT NULL, date TEXT NOT NULL, times TEXT NOT NULL,
+ PRIMARY KEY(mentor,date)
 );
 """
 
@@ -101,8 +123,34 @@ def identifier(obj, key="id"):
         raise Problem("資料識別碼不正確。") from None
 
 
-def public_profile(row):
-    return {"id": row["id"], "email": row["email"], "nickname": row["nickname"], "mood": row["mood"]}
+def is_school_staff(db, uid):
+    return db.execute("SELECT 1 FROM school_staff WHERE user_id=?", (uid,)).fetchone() is not None
+
+
+def public_profile(db, row):
+    return {"id": row["id"], "email": row["email"], "nickname": row["nickname"], "mood": row["mood"],
+            "isSchool": is_school_staff(db, row["id"])}
+
+
+def anonymous_ideas(db, uid=None):
+    # Share the same public status and reply on both sides of the mailbox.
+    # Only the student view needs a personal vote flag.
+    ideas = []
+    for row in db.execute("""
+        SELECT i.id,i.text,COALESCE(f.status,'待處理') AS status,COALESCE(f.reply,'') AS reply,
+               COUNT(v.user_id) AS votes,COUNT(CASE WHEN v.user_id=? THEN 1 END) AS voted
+        FROM ideas i
+        LEFT JOIN idea_feedback f ON f.idea_id=i.id
+        LEFT JOIN votes v ON v.idea_id=i.id
+        GROUP BY i.id ORDER BY i.rowid DESC
+    """, (uid,)):
+        item = dict(row)
+        if uid is None:
+            del item["voted"]
+        else:
+            item["voted"] = bool(item["voted"])
+        ideas.append(item)
+    return ideas
 
 
 def coin_balance(db, uid):
@@ -181,26 +229,56 @@ def forest(db, uid):
     for meal in meals:
         meal["others"] = meal.pop("occupied") - meal["joined"]
         meal["joined"] = bool(meal["joined"])
-    ideas = rows("""
-        SELECT i.id,i.text,'待討論' AS status,COUNT(v.user_id) AS votes,
-        COUNT(CASE WHEN v.user_id=? THEN 1 END) AS voted FROM ideas i
-        LEFT JOIN votes v ON v.idea_id=i.id GROUP BY i.id ORDER BY i.rowid DESC
+    ideas = anonymous_ideas(db, uid)
+    letters = rows("""
+        SELECT id,title,text,sender,at,is_read AS read FROM school_letters
+        WHERE recipient_id=? ORDER BY rowid DESC
     """, (uid,))
-    for item in ideas:
-        item["voted"] = bool(item["voted"])
+    for letter in letters:
+        letter["read"] = bool(letter["read"])
     # Other users only need availability for upcoming slots, never booking identities.
     booking = rows("""SELECT mentor,date,time,owner=? AS mine FROM bookings
                       WHERE owner=? OR date>=? ORDER BY rowid DESC""", (uid, uid, today().isoformat()))
     for item in booking:
         item["mine"] = bool(item["mine"])
     return {
-        "stars": stars, "diary": diary, "meals": meals, "ideas": ideas,
-        "booking": booking, "personal": personal_space(db, uid),
+        "stars": stars, "diary": diary, "meals": meals, "ideas": ideas, "letters": letters,
+        "booking": booking, "availability": availability(db), "personal": personal_space(db, uid),
     }
 
 
 def today():
     return datetime.now(timezone(timedelta(hours=8))).date()
+
+
+def booking_window():
+    start = today()
+    return (start + timedelta(days=1)).isoformat(), (start + timedelta(days=14)).isoformat()
+
+
+def requested_day(obj):
+    day = iso_day(obj)
+    first, last = booking_window()
+    if not first <= day <= last:
+        raise Problem("請選擇明天起 14 天內的日期。")
+    return choice(obj.get("mentor"), MENTORS), day
+
+
+def availability(db):
+    return [
+        {"mentor": row["mentor"], "date": row["date"], "times": json.loads(row["times"])}
+        for row in db.execute("""
+            SELECT mentor,date,times FROM mentor_days WHERE date BETWEEN ? AND ? ORDER BY date,mentor
+        """, booking_window())
+    ]
+
+
+def open_slots(db, mentor, day):
+    # A stored empty list closes the day. A missing row keeps the weekday defaults.
+    row = db.execute("SELECT times FROM mentor_days WHERE mentor=? AND date=?", (mentor, day)).fetchone()
+    if row is not None:
+        return json.loads(row["times"])
+    return SLOTS if date.fromisoformat(day).weekday() < 5 else ()
 
 
 def mutate(db, uid, obj):
@@ -211,6 +289,9 @@ def mutate(db, uid, obj):
     rid = identifier(obj)
     if action == "reply":
         reply_to_star(db, uid, obj, rid)
+    elif action == "read-letter":
+        if not db.execute("UPDATE school_letters SET is_read=1 WHERE id=? AND recipient_id=?", (rid, uid)).rowcount:
+            raise Problem("找不到這封通知。", 404)
     elif action == "star":
         db.execute("INSERT INTO stars VALUES(?,?,?,?,?)", (rid, uid, choice(obj.get("mood"), MOODS),
                    field(obj, "text", 280), datetime.now(timezone.utc).isoformat()))
@@ -258,10 +339,10 @@ def mutate(db, uid, obj):
     elif action == "vote":
         db.execute("INSERT INTO votes VALUES(?,?)", (rid, uid))
     elif action == "book":
-        when = date.fromisoformat(iso_day(obj))
-        if not 1 <= (when-today()).days <= 14 or when.weekday() >= 5:
-            raise Problem("請選擇未來兩週可預約的平日。")
-        db.execute("INSERT INTO bookings VALUES(?,?,?,?,?)", (rid, uid, choice(obj.get("mentor"), MENTORS),
-                   when.isoformat(), choice(obj.get("time"), SLOTS)))
+        mentor, day = requested_day(obj)
+        clock = field(obj, "time", 5)
+        if clock not in open_slots(db, mentor, day):
+            raise Problem("這個時段未開放，請重新選擇。", 409)
+        db.execute("INSERT INTO bookings VALUES(?,?,?,?,?)", (rid, uid, mentor, day, clock))
     else:
         raise Problem("不支援這項操作。")
