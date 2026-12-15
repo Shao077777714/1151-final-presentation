@@ -1,278 +1,104 @@
-// Small layered illustrations share a 32-unit drawing grid. The first path is the silhouette.
-const forestIllustrations = {
-  crown: [
-    'f0b648 M3 8L10 15L16 4L22 15L29 8L26 25H6Z',
-    'ffeb9a M6 20H26V23H6Z',
-    'ce4667 M16 12L19 16L16 20L13 16Z'
-  ],
-  bunny: [
-    'ffedd8 M9 28Q-3 -1 9 2Q15 3 14 22H18Q17 1 25 2Q34 5 23 28Z',
-    'ed97a0 M10 21Q4 3 9 6L12 21ZM21 21L24 6Q29 4 23 21Z'
-  ],
-  sprout: [
-    '62c68e M15 28L14 17Q3 19 2 6Q13 4 16 14Q19 3 30 5Q29 17 18 17L17 28Z',
-    'dbe68b M7 9L15 15L10 14ZM18 15L25 8L22 14Z'
-  ],
-  wizard: [
-    '7455b2 M1 24L8 20L16 3L27 6L20 9L24 20L31 24Q17 30 1 24Z',
-    'ffc76a M9 18H23L24 21H8ZM15 9L17 12L14 14L12 11Z'
-  ],
-  antlers: [
-    'c68956 M12 28L10 19L3 14L1 7L5 8L6 12L9 13L7 2L11 4L13 15L16 22L19 15L22 3L25 2L23 13L27 11L29 6L31 9L29 15L22 19L20 28Z',
-    'ffe2a8 M10 19L15 24L12 24ZM20 18L18 25L21 21Z'
-  ],
-  chef: [
-    'fff4d9 M7 26L6 16C-3 12 3 3 10 7C12 -1 21 0 23 7C32 4 34 16 25 17L24 26Z',
-    'b6cede M7 20H25V24H7ZM10 12L13 19H11ZM21 11L19 18H21Z'
-  ],
-  pirate: [
-    '374256 M2 13L8 14Q16 -3 24 14L30 13L26 25H6Z',
-    'ffbc64 M3 14L9 17L16 9L23 17L29 14L27 19L21 19L16 13L11 19H5Z',
-    'fff2cf M14 16H18V19H14ZM12 20L20 23M12 23L20 20'
-  ],
-  halo: [
-    'ffda6e M1 12C1 3 31 3 31 12C31 21 1 21 1 12ZM5 12C5 16 27 16 27 12C27 8 5 8 5 12Z',
-    'fff7b0 M23 2L25 7L30 9L25 11L23 15L21 10L17 9L21 7Z'
-  ],
-  mushroom: [
-    'dd5656 M1 21Q4 3 16 3Q28 3 31 21Q23 27 1 21Z',
-    'fff0c5 M2 21Q16 17 30 21Q22 28 2 21ZM7 14L10 10L13 14L10 17ZM16 5H21V10H16ZM22 14H26V18H22Z'
-  ],
-  bow: [
-    'd64d79 M15 14Q-2 -2 3 24L13 21L9 29L16 25L23 29L19 21L29 24Q34 -2 17 14Z',
-    'ff98af M6 11L14 16L6 18ZM26 11L18 16L26 18Z',
-    'ffd597 M13 13H19V20H13Z'
-  ],
-  propeller: [
-    '48a4c7 M4 26Q5 14 15 14V7H17V14Q27 14 28 26Z',
-    'fc905d M16 7Q2 -2 2 7Q4 11 16 7Q30 15 30 7Q28 2 16 7Z',
-    'ffea99 M14 5H18V9H14ZM14 15H18V25H14Z'
-  ],
-  straw: [
-    'e4b258 M1 23L8 18L11 9Q16 7 21 9L24 18L31 23Q22 29 1 23Z',
-    'bd5741 M8 17H24L25 20H7Z',
-    'ffeb9c M4 23H27L21 25H10Z'
-  ],
-  cat: [
-    '383649 M4 26L3 5L14 15H18L29 5L28 26L21 22H11Z',
-    'f39ba6 M6 11L12 17L7 20ZM26 11L20 17L25 20Z',
-    'f8c88d M13 19H19V22H13Z'
-  ],
-  lotus: [
-    'ef8dba M16 27Q3 26 1 13L11 16L16 2L21 16L31 13Q29 26 16 27Z',
-    'ffccdb M16 26Q6 18 7 8Q15 12 16 20Q18 11 25 8Q25 18 16 26Z',
-    'ffdc74 M12 23L16 17L20 23Z'
-  ],
-  headset: [
-    '313d65 M2 23V17C2 -1 30 -1 30 17V23H26V16C26 4 6 4 6 16V23Z',
-    '52ccc4 M1 17H8V28H1ZM24 17H31V28H24Z',
-    'ffe7a3 M4 20H6V25H4ZM26 20H28V25H26Z'
-  ],
-  santa: [
-    'c43853 M3 24Q5 4 15 4Q26 2 30 16L25 18L21 13L25 24Z',
-    'fff6d6 M2 21H26V27H2ZM25 15Q32 11 31 19Q28 24 24 19Z'
-  ],
-  sailor: [
-    'e8eef4 M5 21L2 11L16 7L30 11L27 21L23 26H9Z',
-    '375785 M5 19H27V22H5ZM10 24H22L19 27H11Z',
-    'ffc970 M14 11H18V17H14Z'
-  ],
-  feather: [
-    '209e98 M7 28Q18 2 28 1Q33 16 16 21L10 28Z',
-    '4f529c M17 15Q19 6 25 7Q29 12 22 17Z',
-    'fbd176 M19 13L23 8L25 12L22 15ZM4 25L13 20L16 24L9 29Z'
-  ],
-  acorn: [
-    'b87b49 M5 25Q2 10 14 10L17 3L21 5L18 10Q29 11 27 25Z',
-    '79503c M3 21L6 16L11 19L16 16L21 19L26 16L29 21V26H3Z',
-    'f7c176 M8 13L13 11L10 16Z'
-  ],
-  panda: [
-    '2d3044 M3 19Q-4 6 8 5Q17 5 12 18H20Q15 5 24 5Q36 6 29 19Z',
-    'fff1db M6 25Q5 11 16 11Q27 11 26 25Z',
-    '323343 M8 21L11 16L14 19L11 23ZM18 19L21 16L24 21L21 23Z'
-  ],
-  frog: [
-    '88c968 M3 25L4 17Q0 4 10 6L15 12H18Q25 0 30 12L28 18L30 25Z',
-    'fff3dc M5 10H12V16H5ZM21 10H28V16H21Z',
-    '293b41 M8 11H11V15H8ZM22 11H25V15H22ZM13 20L16 22L20 20L16 24Z'
-  ],
-  candle: [
-    'ffd480 M3 24H29L24 28H8ZM16 12Q9 10 16 1Q22 9 16 12Z',
-    'fff3d8 M11 12H21V24H11Z',
-    'ed8b52 M11 12H21V16L17 14L15 18L12 15Z'
-  ],
-  viking: [
-    '7691ae M5 25Q5 12 16 11Q27 12 27 25Z',
-    'ffebbc M7 20Q0 17 1 4L5 11L10 13ZM25 20L22 13L27 11L31 4Q32 17 25 20Z',
-    'f4bf67 M14 10H18V25H14ZM5 21H27V25H5Z'
-  ],
-  beret: [
-    'ce5653 M4 23Q-4 16 10 10L15 9L14 5L18 5L19 9Q33 9 29 19L24 23Z',
-    '713745 M5 21L27 18L25 24L8 26Z',
-    'ffd880 M20 13L24 11L26 14L23 17Z'
-  ],
-  cloud: [
-    'c5dff4 M4 18Q-1 10 7 10Q14 -4 22 8Q34 7 30 18Z',
-    '59c4ef M8 20L6 26L10 25ZM24 20L22 26L26 26Z',
-    'ffda65 M15 17H21L18 22H21L12 30L15 24H12Z'
-  ],
-
-  piano: [
-    '333346 M3 28V8L21 3L28 6V28H24V21H7V28Z',
-    'fff0cc M4 15H27V20H4Z',
-    '25263b M7 15V18H9V15ZM11 15V18H13V15ZM18 15V18H20V15ZM22 15V18H24V15Z',
-    'eab665 M5 12H26V14H5Z'
-  ],
-  tent: [
-    'f2ad54 M1 27L13 5L22 6L31 25L21 28Z',
-    'a95942 M12 6L22 7L31 25L22 27Z',
-    '35354c M6 27L12 14L18 27Z',
-    'fff0ba M13 4V1L21 3L13 5Z'
-  ],
-  teapot: [
-    '75c1cb M7 14L1 10L4 19L9 22Q16 32 25 22L31 16L28 11L23 14Q19 7 12 11Z',
-    'fcf0cf M9 12H24L20 8H13ZM10 17H24V21H10Z',
-    'cd724c M14 5H19V9H14ZM15 17H19V21H15Z'
-  ],
-  swing: [
-    '965337 M1 29L6 5H26L31 29H28L23 8H9L4 29ZM10 8V24H11V8ZM21 8V24H22V8ZM8 23H24V26H8Z',
-    'b882d2 M4 5L10 2L14 6L11 13L8 7L6 12ZM17 5L22 3L28 5L24 14L21 8Z'
-  ],
-  fountain: [
-    '849db8 M2 23H30L26 28H6ZM13 23L14 16L9 12H23L18 16L19 23Z',
-    '83e3fa M3 22Q4 12 12 17Q4 17 6 22ZM26 22Q30 12 20 17Q26 17 24 22ZM12 11Q6 2 15 7Q18 0 22 6L18 10L17 4L15 12Z',
-    'fff2cd M5 23H27V25H5Z'
-  ],
-  books: [
-    '955438 M3 3H29V29H3Z',
-    '483148 M6 6H26V14H6ZM6 17H26V26H6Z',
-    'df9952 M7 6H10V14H7ZM12 18H15V26H12ZM20 8L23 7L26 13L23 14Z',
-    '6ab4ab M12 7H16V14H12ZM17 19H24V22H17ZM7 17H10V26H7Z',
-    'e89893 M17 23H25V26H17Z'
-  ],
-  gramophone: [
-    'b47346 M3 28V20H22L23 13L25 15L25 28Z',
-    'eab354 M21 20Q14 9 4 10L12 2Q14 10 24 12L25 18Z',
-    '814126 M3 11Q-1 7 10 2L13 3Q11 10 3 11Z',
-    'fff1b6 M7 23H20V25H7Z'
-  ],
-  bonsai: [
-    '916446 M13 24L18 17L12 12L13 5L15 11L23 9L18 14L22 16L19 24Z',
-    '33867d M2 14Q2 7 10 9L12 14ZM9 7Q14 0 23 5L21 9L12 9ZM19 15Q24 8 30 14L29 17H20Z',
-    'df8064 M5 22H27L23 29H9Z'
-  ],
-  picnic: [
-    'c57f42 M3 15H29L26 28H7ZM9 15C5 -1 27 -1 23 15H20C24 4 9 4 12 15Z',
-    'ffeed1 M2 13L30 14L26 20L22 17L18 21L13 17L9 20Z',
-    'd75141 M6 14H10V17H6ZM15 16H19V20H15ZM22 14H26V17H22Z',
-    'ffe188 M10 23H24V25H10Z'
-  ],
-  easel: [
-    '965235 M5 30L14 2H18L27 30H24L16 8L8 30Z',
-    'f9edd3 M4 6H28V23H4Z',
-    '6fbdc3 M6 8H26V20H6Z',
-    '508571 M6 20L13 12L18 17L22 14L26 20Z',
-    'ffda76 M19 10H23V13H19Z'
-  ],
-  cactus: [
-    '51a375 M13 24V18Q3 20 4 9L8 8L9 14H13V5Q16 0 19 5V16L23 15L24 10L28 11Q30 20 19 20V24Z',
-    'ec9566 M8 22H24L21 29H11Z',
-    'f47597 M12 5L11 2L15 3L18 1L21 4L16 7Z'
-  ],
-  snowman: [
-    'edf8ff M10 14C1 17 4 30 16 30C28 30 31 17 22 14C28 1 4 1 10 14Z',
-    '3f3d59 M8 7V5H11V1H21V5H24V7ZM12 9H14V11H12ZM18 9H20V11H18ZM15 20H17V23H15Z',
-    'eb6b42 M8 14H24V17H20L23 23H19L16 17H8ZM15 11L22 13H15Z'
-  ],
-  stonegate: [
-    '998ea0 M2 29V14C2 -2 30 -2 30 14V29H24V15C24 4 8 4 8 15V29Z',
-    'e7cda0 M1 27H9V30H1ZM23 27H31V30H23ZM13 3H19L18 9H14Z',
-    'ce92cc M3 8L10 4L8 13L5 11L4 21L1 14ZM20 5L27 6L30 16L25 11L22 14Z'
-  ],
-  birdhouse: [
-    'b77742 M14 30V21H7V10L16 3L25 10V21H18V30Z',
-    'ce5653 M1 13L16 1L31 13L27 14L16 6L5 14Z',
-    '493037 M13 15Q16 7 19 15Q17 20 13 15Z',
-    'f5d695 M11 18H21V20H11Z'
-  ],
-  telescope: [
-    'a06141 M6 29L14 14H18L26 29H22L16 19L10 29Z',
-    'c49862 M3 14L23 3L28 12L7 20Z',
-    '455474 M2 14L6 12L10 19L6 21ZM20 4L25 1L31 12L26 15Z',
-    'a8ecf4 M25 3L28 5L30 11L28 10Z'
-  ],
-  cake: [
-    'e9938c M4 28V16H9V9H23V16H28V28Z',
-    'ffebca M4 16H28V21L24 19L20 22L14 19L10 22L4 20ZM9 9H23V13H9ZM4 24H28V26H4Z',
-    'de4655 M12 6L16 3L20 6L16 10Z'
-  ],
-  chest: [
-    'a9633b M3 28V11Q4 4 11 4H21Q29 4 29 11V28Z',
-    'f2bf61 M3 13H29V16H3ZM7 5H10V27H7ZM22 5H25V27H22Z',
-    '502d42 M13 13H19V21H13Z',
-    'ffe69c M15 15H17V18H15Z'
-  ],
-  rocking: [
-    'bf7648 M2 24Q16 32 30 24L28 28Q16 34 4 28ZM8 26L11 19L8 12L4 15L1 11L6 3L12 6L14 14H23L29 9L27 18L22 20L25 26H21L17 21H14L12 26Z',
-    'e9bd70 M7 3L14 5L17 12L12 10ZM14 14H22V17H14Z',
-    '412e33 M6 8H8V10H6Z'
-  ],
-  chimes: [
-    '73bfce M4 14Q4 3 16 3Q28 3 28 14ZM7 16H9V23H7ZM14 16H17V28H14ZM22 16H24V24H22Z',
-    'fff3b6 M5 12H27V15H5ZM11 5H15V9H11Z',
-    'e28e7d M13 25H18V31H13Z'
-  ],
-  well: [
-    '98929b M4 18H28V28H4ZM6 18V8H9V18ZM23 18V8H26V18Z',
-    'bb674c M1 9L16 1L31 9Z',
-    '554044 M8 12H24V14H8ZM15 14H17V19H15ZM4 22H28V23H4Z',
-    '76ac6f M3 18H13L9 21L4 20ZM22 17H28V21Z'
-  ],
-  mushhouse: [
-    'f0deb4 M6 28L9 13H23L26 28Z',
-    'c94762 M1 17Q1 3 16 2Q30 3 31 17Z',
-    'fff4cb M6 12H11V15H6ZM13 5H18V9H13ZM21 10H26V14H21Z',
-    '70514b M13 28V23Q16 17 19 23V28Z'
-  ],
-  sandglass: [
-    'a5d1db M7 5H25Q24 13 18 16Q25 20 25 27H7Q7 20 14 16Q7 12 7 5Z',
-    'e5a338 M10 10H22L16 16ZM9 26L16 20L23 26Z',
-    '815035 M4 2H28V6H4ZM4 26H28V30H4Z'
-  ],
-  cello: [
-    'c56936 M14 12V3H18V12Q26 11 22 18Q31 28 16 30Q1 28 10 18Q6 11 14 12Z',
-    '552f34 M13 1H19V6H17V23H15V6H13ZM12 24H20L17 28H15Z',
-    'ffdc92 M11 18H13V23H11ZM19 18H21V23H19Z'
-  ],
-  train: [
-    '5dafac M3 24V8H15V15H21V8H26V15L30 18V24Z',
-    'd5584a M1 5H17V9H1ZM19 5H28V9H19ZM1 21H31V25H1Z',
-    'fff0bc M6 10H12V16H6Z',
-    '30364b M5 24H12V30H5ZM19 24H26V30H19Z'
-  ],
-  pond: [
-    '4496ae M1 19C-1 6 28 3 31 16C34 31 3 33 1 19Z',
-    '98d3ab M4 13Q3 6 13 9L8 12L13 14Q9 18 4 13ZM21 23Q24 17 29 21L25 22L28 26H21Z',
-    'ff9865 M7 21L12 18Q21 11 24 15Q21 21 13 20L10 24Z',
-    'fff6d7 M15 16L19 15L18 19H15Z'
-  ]
+// Atlas coordinates are measured on the transparent source sheets, in pixels.
+// A few wider brims extend past the nominal grid, so each item has its own bounds.
+const hatSprites = {
+  crown: [12, 30, 260, 204], bunny: [282, 5, 226, 247],
+  sprout: [524, 43, 215, 205], wizard: [740, 22, 251, 228], antlers: [995, 14, 259, 236],
+  chef: [4, 265, 262, 217], pirate: [256, 269, 261, 212], halo: [523, 302, 213, 163],
+  mushroom: [740, 265, 251, 214], bow: [993, 265, 255, 225],
+  propeller: [18, 512, 226, 215], straw: [247, 498, 263, 229], cat: [512, 517, 226, 209],
+  lotus: [741, 502, 250, 215], headset: [997, 505, 252, 224],
+  santa: [7, 731, 237, 246], sailor: [249, 753, 250, 224],
+  feather: [499, 734, 249, 246], acorn: [752, 742, 225, 238], panda: [982, 749, 268, 226],
+  candle: [21, 980, 217, 261], viking: [246, 993, 259, 250], beret: [505, 1008, 239, 199],
+  frog: [749, 1006, 230, 223], cloud: [989, 983, 261, 249]
 };
+const decorSprites = {
+  piano: [6, 5, 238, 244], tent: [249, 5, 253, 242], teapot: [507, 27, 238, 214],
+  swing: [750, 5, 259, 242], fountain: [1018, 7, 232, 240],
+  books: [6, 254, 233, 239], gramophone: [268, 251, 226, 245],
+  bonsai: [496, 248, 255, 245], picnic: [757, 262, 240, 227], easel: [1017, 250, 231, 247],
+  cactus: [8, 495, 228, 253], snowman: [263, 500, 223, 250], stonegate: [492, 496, 262, 253],
+  birdhouse: [775, 500, 201, 248], telescope: [1015, 499, 234, 248],
+  cake: [2, 770, 245, 221], chest: [249, 752, 247, 240], rocking: [502, 755, 245, 231],
+  chimes: [766, 748, 195, 244], well: [1000, 749, 249, 244],
+  mushhouse:[2,1001,248,251], sandglass:[287,998,177,251], cello:[524,991,177,263],
+  train:[730,1004,259,230], pond:[995,999,259,251]
+};
+const detailSprites = {
+  lanterns: [12, 20, 396, 365], moonflowers: [419, 37, 407, 343],
+  coin: [871, 36, 352, 349], background: [30, 466, 370, 289],
+  outfit: [434, 412, 366, 398], accessory: [829, 438, 404, 340],
+  decor: [87, 807, 259, 410], effect: [401, 815, 415, 408],
+  journal: [842, 822, 386, 407]
+};
+const collectionImages = new Map();
+function collectionImage(name) {
+  if (!collectionImages.has(name)) {
+    const image = new Image();
+    image.src = './assets/collection-' + name + '.webp';
+    collectionImages.set(name, image);
+  }
+  return collectionImages.get(name);
+}
+
+// A canvas may be reused for a new outfit while the first atlas is still loading.
+const pendingSprites = new WeakMap();
+function paintRegion(ctx, sheet, crop, x, y, width, height) {
+  const image = collectionImage(sheet);
+  const canvas = ctx.canvas;
+  if (!image.complete) {
+    const transform = ctx.getTransform();
+    const repaint = () => {
+      if (pendingSprites.get(canvas) !== repaint) return;
+      pendingSprites.delete(canvas);
+      ctx.save();
+      ctx.setTransform(transform);
+      paintRegion(ctx, sheet, crop, x, y, width, height);
+      ctx.restore();
+    };
+    pendingSprites.set(canvas, repaint);
+    image.addEventListener('load', repaint, { once: true });
+    return;
+  }
+  if (!image.naturalWidth) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, ...crop, x, y, width, height);
+  ctx.restore();
+}
 
 function illustrate(ctx, id, x, y, width, height) {
-  const layers = forestIllustrations[id];
-  if (!layers) return;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(width / 32, height / 32);
-  ctx.lineJoin = 'round';
-  for (const [index, layer] of layers.entries()) {
-    const path = new Path2D(layer.slice(7));
-    ctx.fillStyle = '#' + layer.slice(0, 6);
-    ctx.strokeStyle = index === 0 ? '#30293e' : '#49344377';
-    ctx.lineWidth = index === 0 ? 2 : 0.65;
-    ctx.stroke(path);
-    ctx.fill(path, 'evenodd');
+  const crop = hatSprites[id] || decorSprites[id] || detailSprites[id];
+  if (!crop) return;
+  const sheet = hatSprites[id] ? 'hats' : decorSprites[id] ? 'objects' : 'details';
+  const scale = Math.min(width / crop[2], height / crop[3]);
+  const w = crop[2] * scale, h = crop[3] * scale;
+  const worn = ctx.canvas.classList.contains('preview-traveler') || ctx.canvas.closest('#walker') || width <= 26;
+  // Headbands wrap round the hood. Brims sit just above the eyes.
+  if (worn && hatSprites[id]) {
+    const headbands = ['bunny','sprout','antlers','cat','headset','feather','panda','candle','cloud'];
+    const base = id === 'halo' ? 0.6 : headbands.includes(id) ? 1.16 : 1;
+    const hatWidth = id === 'halo' ? width * .78 : width;
+    const hatHeight = Math.min(height * base, hatWidth * crop[3] / crop[2]);
+    paintRegion(ctx, sheet, crop, x + (width - hatWidth)/2, y + height * base - hatHeight, hatWidth, hatHeight);
+  } else {
+    paintRegion(ctx, sheet, crop, x + (width-w)/2, y + (height-h)/2, w, h);
   }
-  ctx.restore();
+}
+
+function paintStation(canvas, id) {
+  const shop = id === 'shop';
+  canvas.width = shop ? 382 : 302;
+  canvas.height = 426;
+  paintRegion(canvas.getContext('2d'), 'devices', shop ? [60,0,768,858] : [1064,4,600,854],
+    0, 0, canvas.width, canvas.height);
+}
+function paintDetailIcons(root) {
+  for (const canvas of root.querySelectorAll('canvas[data-detail]')) {
+    illustrate(canvas.getContext('2d'), canvas.dataset.detail, 0, 0, canvas.width, canvas.height);
+  }
+}
+function detailIcon(name) {
+  return `<canvas class="detail-icon" width="92" height="92" data-detail="${name}" aria-hidden="true"></canvas>`;
 }

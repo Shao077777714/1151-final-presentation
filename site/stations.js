@@ -10,91 +10,6 @@ const stations = [
   { id: 'wish', name: '星願機', use: '探索星願收藏', accent: '#8ee9e2', station: true, open: openWish }
 ];
 
-function drawStation(canvas, id) {
-  canvas.width = 120;
-  canvas.height = 110;
-  const ctx = canvas.getContext('2d');
-  const dark = '#342337';
-  function shape(d, color, stroke = dark, width = 1.5) {
-    const p = new Path2D(d);
-    ctx.fillStyle = color;
-    ctx.fill(p);
-    if (stroke) {
-      ctx.lineWidth = width;
-      ctx.strokeStyle = stroke;
-      ctx.stroke(p);
-    }
-  }
-  function rect(x, y, w, h, fill) {
-    ctx.fillStyle = fill;
-    ctx.fillRect(x, y, w, h);
-  }
-  function orb(x, y, r, fill) {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  shape('M4 96Q39 78 114 91Q120 105 54 107Q9 104 4 96', '#20152877', null);
-  if (id === 'shop') {
-    shape('M15 97V31H105V97Z', '#754133');
-    rect(22, 37, 76, 42, '#492738');
-    rect(20, 40, 5, 40, '#d88d55');
-    rect(94, 40, 5, 40, '#dd9556');
-    rect(26, 44, 67, 4, '#fdc675');
-    for (let i = 0; i < 3; i++) {
-      ctx.save();
-      ctx.translate(30 + i * 21, 46);
-      shape(
-        'M9 1V5L1 10L-2 16L3 19L5 16V29H16V16L19 19L22 16L18 9L11 5V1Z',
-        ['#5dbea7', '#ebac54', '#cf7795'][i]
-      );
-      rect(7, 9, 7, 3, '#ffecae');
-      ctx.restore();
-    }
-    shape('M10 73H110V80H10Z', '#eead6a');
-    rect(15, 81, 90, 13, '#874439');
-    for (let i = 0; i < 8; i++) rect(19 + i * 11, 82, 3, 13, '#ac6150');
-    shape('M23 9H96L113 34H7Z', '#f2cf91');
-    for (let i = 0; i < 7; i++) {
-      const x = 8 + i * 15;
-      const fill = i % 2 ? '#ffe0a1' : '#c2574a';
-      shape('M' + (24 + i * 10) + ' 10h10L' + (x + 15) + ' 34H' + x + 'Z', fill, null);
-      shape('M' + x + ' 33h15v5q-7 9 -15 0Z', fill);
-    }
-    shape('M46 5H74L78 11L74 22H46L42 13Z', '#28474b', '#f6bd77', 2);
-    shape('M60 5L63 11L70 13L63 15L60 21L57 15L50 13L57 11Z', '#ffde80', null);
-    for (const x of [13, 107]) {
-      rect(x - 1, 41, 2, 9, dark);
-      orb(x, 53, 6, '#d68744');
-      orb(x, 52, 4, '#ffe8a1');
-    }
-    return;
-  }
-  shape('M24 94L31 67H89L96 94L88 101H32Z', '#3c486c');
-  shape('M32 92H88V98H32Z', '#df9761');
-  shape('M36 68V80H84V68Z', '#f3c373');
-  const glass = ctx.createRadialGradient(48, 27, 3, 60, 42, 34);
-  glass.addColorStop(0, '#92ffed');
-  glass.addColorStop(0.48, '#3686ad');
-  glass.addColorStop(1, '#30275f');
-  orb(60, 41, 35, dark);
-  orb(60, 41, 33, '#e8b577');
-  orb(60, 41, 30, glass);
-  for (let i = 0; i < 23; i++) {
-    const a = i * 2.4,
-      r = 9 + ((i * 37) % 19);
-    orb(60 + Math.cos(a) * r, 41 + Math.sin(a) * r, i % 2 ? 0.8 : 1.5, '#d1ffff');
-  }
-  shape('M60 17L66 34L83 40L67 46L60 64L54 47L37 40L54 34Z', '#ffda7c', '#fff5c0');
-  shape('M60 22L60 40L42 40L56 36ZM60 40H78L64 44L60 58Z', '#fff9e4', null);
-  shape('M37 29Q44 15 56 16Q45 21 40 32Z', '#c4ffff', null);
-  shape('M49 10L52 4H68L72 10Z', '#f1b86a');
-  rect(43, 81, 34, 10, dark);
-  rect(48, 83, 24, 3, '#80e0cf');
-  for (const x of [35, 85]) orb(x, 86, 3, '#ffeaaf');
-}
-
 function addStationObject(place, spot, approachStation) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -102,12 +17,14 @@ function addStationObject(place, spot, approachStation) {
   button.dataset.station = place.id;
   button.setAttribute('aria-label', '靠近' + place.name);
   button.style.left = spot.label[0] + 'px';
-  button.style.top = spot.y - 26 + 'px';
+  button.style.top = spot.base + 'px';
+  button.style.height = spot.height + 'px';
   button.onclick = approachStation;
   const canvas = document.createElement('canvas');
-  drawStation(canvas, place.id);
+  paintStation(canvas, place.id);
   button.append(canvas);
   document.getElementById('landmarks').append(button);
+  return button;
 }
 
 let wishView;
@@ -116,8 +33,8 @@ function openWish() {
     '星願機',
     `
     <section class="wish-studio">
-      <div class="wish-scene"><canvas class="wish-orb" aria-hidden="true"></canvas><div class="wish-preview" hidden></div></div>
-      <p class="wish-count"></p>
+      <div class="wish-scene"><div class="wish-halo" aria-hidden="true"></div><canvas class="wish-orb" aria-hidden="true"></canvas><div class="wish-preview" hidden></div></div>
+      <div class="wish-ledger"><span class="wish-count"></span><span class="wish-wealth">${detailIcon('coin')}<b></b>金幣</span></div>
       <div role="status" class="wish-message">正在展開圖鑑…</div>
       <div class="wish-actions">
         <button type="button" class="gold" id="discover" disabled>免費揭曉</button>
@@ -128,7 +45,8 @@ function openWish() {
   );
   modal.dataset.room = 'wish';
   const node = modal.querySelector('.wish-studio');
-  drawStation(node.querySelector('canvas'), 'wish');
+  paintDetailIcons(node);
+  paintStation(node.querySelector('canvas'), 'wish');
   const view = { node, items: [], item: null, busy: false, message: '' };
   wishView = view;
   node.querySelector('#wish-shop').onclick = () => openWardrobe(view.item);
@@ -194,7 +112,8 @@ function refreshWish() {
     buy = node.querySelector('#wish-buy');
   const status = node.querySelector('.wish-message');
   node.querySelector('.wish-count').textContent =
-    `星願收藏 ${count} / ${items.length}　·　${coins} 金幣`;
+    `星願收藏　${count} / ${items.length}`;
+  node.querySelector('.wish-wealth b').textContent = coins;
   next.disabled = busy || loading || readError;
   next.onclick = view.reveal;
   next.textContent = item ? '免費換一件' : '免費揭曉';
@@ -205,9 +124,14 @@ function refreshWish() {
   const preview = node.querySelector('.wish-preview');
   node.querySelector('.wish-orb').hidden = true;
   preview.hidden = false;
-  renderForestPreview(preview, { ...equipped, [item.category]: item.id });
+  renderForestPreview(preview, { ...equipped, [item.category]: item.id }, item.category);
   if (item.category === 'effect') playForestEffect(preview, item.id);
-  status.textContent = `${wardrobeCategories[item.category]}　·　${item.name}　${view.message}`;
+  status.innerHTML = `<span class="wish-type">${wardrobeCategories[item.category]}</span><strong>${esc(item.name)}</strong>`;
+  if (view.message) {
+    const note = document.createElement('small');
+    note.textContent = view.message;
+    status.append(note);
+  }
   if (item.category === 'effect') {
     const replay = document.createElement('button');
     replay.type = 'button';

@@ -342,9 +342,10 @@ body {
 .vignette {
   pointer-events: none;
   background:
+    radial-gradient(ellipse 390px 162px at 0 0, #08111eca, transparent),
     linear-gradient(
       180deg,
-      #08111ed9,
+      #08111e7a,
       transparent 18%,
       transparent 72%,
       #0a101ceb

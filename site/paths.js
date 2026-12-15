@@ -1,7 +1,15 @@
 // Coordinates use the 1536 × 1024 village illustration; each entrance is on the ground.
 const landmarks = {
-  shop: { x: 647, y: 690, label: [640, 557], symbol: '♧', description: '試穿服裝、配件，挑選自己的森林風景。' },
-  wish: { x: 905, y: 690, label: [912, 557], symbol: '✦', description: '免費揭曉一件星願收藏，喜歡再兌換。' },
+  shop: {
+    x: 683, y: 707, label: [629, 532], symbol: '<i data-icon="hanger"></i>',
+    base: 680, height: 140, radius: 61,
+    description: '試穿服裝、配件，挑選自己的森林風景。'
+  },
+  wish: {
+    x: 885, y: 705, label: [931, 543], symbol: '✦',
+    base: 681, height: 130, radius: 43,
+    description: '免費揭曉一件星願收藏，喜歡再兌換。'
+  },
   stars: {
     x: 776,
     y: 495,
@@ -146,8 +154,12 @@ function nearSegment(x, y, a, b, radius) {
   );
   return (x - a[0] - t * dx) ** 2 + (y - a[1] - t * dy) ** 2 <= radius ** 2;
 }
+const stalls = [landmarks.shop, landmarks.wish];
 function walkable(x, y) {
-  if (y > 618 && y < 660 && (Math.abs(x - 640) < 44 || Math.abs(x - 912) < 36)) return false;
+  // The painted bases are shallow ovals. Leave the path behind each stall open.
+  for (const { label, base, radius } of stalls) {
+    if (((x - label[0]) / radius) ** 2 + ((y - base + 14) / 24) ** 2 <= 1) return false;
+  }
   if (x > 295 && x < 406 && y > 650 && y < 707) return false;
   return (
     inside(x, y, plaza) ||

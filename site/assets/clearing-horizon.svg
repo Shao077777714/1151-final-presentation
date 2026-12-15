@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1448 467" preserveAspectRatio="none">
+  <!-- Clouds disappear behind the lakeside ridgeline, leaving the hanging lamps in front. -->
+  <defs>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".73" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="edge"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <path fill="url(#haze)" filter="url(#edge)" d="M661 -28L691 21L720 19L681 44L619 34L588 55L554 56L578 85L521 86L546 120L506 119L519 176L505 205L491 165L476 222L464 210L458 255L449 176L465 116L403 154L371 150L335 205L367 241L312 214L303 240L265 250L252 307L268 359L246 394L311 380L447 408L572 453L737 461L891 449L1008 415L1120 421L1185 375L1243 394L1255 338L1228 306L1190 302L1148 265L1153 243L1115 222L1074 253L1087 212L1047 213L1101 176L1090 156L1122 108L1051 115L1081 79L1034 51L1067 25L1023 -28Z"/>
+</svg>

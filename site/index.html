@@ -9,6 +9,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd785' d='m16 1 4 10 11 4-11 5-4 11-4-11-11-5 11-4z'/%3E%3C/svg%3E"
     />
+    <link rel="preload" href="./assets/collection-devices.webp" as="image" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./rooms.css" />
     <link rel="stylesheet" href="./appearance.css" />
@@ -18,10 +19,10 @@
     <script src="./data.js" defer></script>
     <script src="./account.js" defer></script>
     <script src="./rooms.js" defer></script>
+    <script src="./collection-art.js" defer></script>
     <script src="./wardrobe.js" defer></script>
     <script src="./star-letters.js" defer></script>
     <script src="./traveler.js" defer></script>
-    <script src="./collection-art.js" defer></script>
     <script src="./skies.js" defer></script>
     <script src="./effects.js" defer></script>
     <script src="./stations.js" defer></script>
@@ -70,7 +71,7 @@
           <button id="mode" role="switch" aria-checked="true">
             <span class="mode-light"></span><span id="mode-text">展示模式</span>
           </button>
-          <a class="map-link" href="#map"
+          <a class="map-link" href="#map" aria-label="森林地圖"
             ><i data-icon="map"></i><span>森林地圖</span><kbd>M</kbd></a
           >
           <a class="help-link" href="#guide" aria-label="操作說明">?</a>
@@ -78,13 +79,14 @@
       </header>
       <button
         id="wardrobe-button"
+        title="開啟裝扮商城"
         class="wardrobe-entry"
         type="button"
         data-action="wardrobe"
       >
-        <i data-icon="hanger"></i><span>裝扮商城</span>
+        <canvas class="detail-icon" width="92" height="92" data-detail="outfit" aria-hidden="true"></canvas>
         <span class="purse"
-          ><i data-icon="coin"></i><b id="hud-coins">0</b></span
+          ><canvas class="detail-icon" width="92" height="92" data-detail="coin" aria-hidden="true"></canvas><b id="hud-coins">0</b></span
         >
       </button>
       <button id="play-effect" class="wardrobe-entry" type="button" hidden>✦ 施放特效</button>

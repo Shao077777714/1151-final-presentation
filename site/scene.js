@@ -37,6 +37,8 @@ const objects = {
 };
 const destinations = [...places, ...stations];
 const markers = new Map();
+const stationObjects = new Map();
+paintDetailIcons($('#wardrobe-button'));
 for (const place of destinations) {
   const spot = landmarks[place.id];
   const marker = document.createElement('button');
@@ -49,7 +51,7 @@ for (const place of destinations) {
   marker.style.setProperty('--accent', place.accent);
   marker.innerHTML = `<span class="mark-symbol">${spot.symbol}</span><span>${place.name}</span>`;
   marker.onclick = () => approach(place);
-  if (place.station) addStationObject(place, spot, () => approach(place));
+  if (place.station) stationObjects.set(spot, addStationObject(place, spot, () => approach(place)));
   $('#landmarks').append(marker);
   markers.set(place.id, marker);
   const dot = document.createElement('i');
@@ -88,6 +90,8 @@ function updateLocation() {
       interact.querySelector('span').textContent = '進入' + nearby.name;
     for (const [id, marker] of markers)
       marker.classList.toggle('near', id === nearby?.id);
+    for (const [spot, station] of stationObjects)
+      station.classList.toggle('near', spot === landmarks[nearby?.id]);
   }
 }
 function paint(animate = false, snap = false) {
@@ -101,20 +105,24 @@ function paint(animate = false, snap = false) {
   const x = quietCamera
     ? clamp(camera.x, player.x - vw * 0.74, player.x - vw * 0.26)
     : player.x - vw * 0.5;
+  // Keep the distant valley in view at the starting point. Short landscapes
+  // need extra ground below the traveller for both the stalls and controls.
+  const anchor = h < 540 ? vh * 0.56 : Math.max(vh * 0.61, Math.min(555, vh * 0.69));
   const y = quietCamera
     ? clamp(camera.y, player.y - vh * 0.76, player.y - vh * 0.3)
-    : player.y - vh * 0.61;
+    : player.y - anchor;
   const tx = clamp(x, 0, worldSize.w - vw);
   const ty = clamp(y, 0, worldSize.h - vh);
   const blend = snap || reduced.matches ? 1 : 0.22;
   camera.x += (tx - camera.x) * blend;
   camera.y += (ty - camera.y) * blend;
   world.style.transform = `translate(${-camera.x * scale}px,${-camera.y * scale}px) scale(${scale})`;
-  const sky = world.querySelector('.forest-sky');
-  if (sky) {
-    sky.style.transform = `translate(${camera.x + vw / 2}px, ${camera.y}px) translateX(-50%)`;
-    sky.style.width = Math.max(vw, vh * 0.92) + 'px';
-    sky.style.height = vh * 0.29 + 'px';
+  for (const [spot, station] of stationObjects) {
+    station.classList.toggle('in-front', player.y < spot.base - 12);
+    const behind = player.y < spot.base - 12 && player.y > spot.base - spot.height &&
+      Math.abs(player.x - spot.label[0]) < spot.radius + 8;
+    station.classList.toggle('occluding', behind);
+    markers.get(station.dataset.station).classList.toggle('occluding', behind);
   }
   world.style.setProperty(
     '--leaf-x',
@@ -147,9 +155,9 @@ function paint(animate = false, snap = false) {
 }
 function resize() {
   camera.scale = Math.max(
-    (stage.clientWidth / worldSize.w) * 1.14,
-    (stage.clientHeight / worldSize.h) * 1.16,
-    0.73
+    (stage.clientWidth / worldSize.w) * 1.06,
+    (stage.clientHeight / worldSize.h) * 1.035,
+    0.71
   );
   world.style.setProperty('--unscale', 1 / camera.scale);
   paint(false, true);
@@ -194,6 +202,15 @@ function enterDestination(place) {
   if (place.station) {
     stop();
     place.open();
+    if (reduced.matches) return;
+    const source = stationObjects.get(landmarks[place.id]).getBoundingClientRect();
+    const target = modal.getBoundingClientRect();
+    const x = source.left + source.width / 2 - target.left;
+    const y = source.top + source.height / 2 - target.top;
+    modal.animate([
+      { opacity: 0, transform: 'scale(.88)', transformOrigin: `${x}px ${y}px` },
+      { opacity: 1, transform: 'scale(1)', transformOrigin: `${x}px ${y}px` }
+    ], { duration: 240, easing: 'ease-out' });
   } else location.hash = place.id;
 }
 function walk(dx, dy) {

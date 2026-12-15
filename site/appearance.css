@@ -47,6 +47,32 @@
   background: linear-gradient(120deg, #f5af737d 0%, #fac27a24 35%, transparent 58%, #622d6560 100%);
   mix-blend-mode: soft-light;
 }
+.forest-art:has(.forest-sky) .terrain::after {
+  background: linear-gradient(155deg, var(--sky-haze), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+.forest-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* The sky is part of the 1536 × 1024 painting, never a screen-space overlay. */
+#world .forest-sky {
+  left: 200px;
+  width: 610px;
+  height: 158px;
+  mask-image: url('./assets/village-horizon.svg'),
+    linear-gradient(to right, transparent, black 17%, black 87%, transparent);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
+@media (max-width: 720px) {
+  #world .forest-sky {
+    object-position: 0% center;
+  }
+}
 .forest-props,
 .forest-props canvas {
   position: absolute;
@@ -56,58 +82,119 @@
   inset: 0;
 }
 .forest-props canvas {
-  image-rendering: pixelated;
-  transform: translate(-50%, -94%);
+  transform: translate(-50%, -96%);
+  filter: drop-shadow(0 4px 3px #1a162b80);
 }
 #world .forest-props canvas {
-  top: 54.1%;
-  left: 43.3%;
-  width: 110px;
+  top: 685px;
+  left: 1052px;
+  width: 106px;
   height: auto;
-}
-#world .forest-props canvas + canvas {
-  top: 53.5%;
-  left: 58.8%;
-  width: 92px;
-  transform: translate(-50%, -94%) scaleX(-1);
 }
 .forest-preview {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  aspect-ratio: 2.15;
-  min-height: 128px;
-  width: 100%;
-  border-radius: 6px;
-  background: #162531;
+  container-type: size;
+  background: #122338;
 }
 .forest-preview > .forest-art {
+  --model-x: 50%;
+  --model-height: 53%;
   position: absolute;
   inset: 0;
 }
 .forest-preview .terrain {
-  background-size: cover;
-  background-position: center 8%;
+  /* Align the feet with the wooden dais regardless of the shape of the preview. */
+  background: url('./assets/collection-clearing.webp') center / max(100%, 133.33cqh) 100% no-repeat;
+}
+.forest-preview .forest-sky {
+  width: 100%;
+  height: 43%;
+  mask: url('./assets/clearing-horizon.svg') center / max(100%, 133.33cqh) 100% no-repeat;
+}
+.forest-art[data-background='lighthouse'] .forest-sky {
+  object-position: 31% center;
+}
+.forest-art[data-background='pagoda'] .forest-sky {
+  object-position: 43% center;
+}
+.forest-preview .forest-art:has(.forest-sky) .terrain::after {
+  background: linear-gradient(180deg, var(--sky-haze) 32%, transparent 70%);
+  mix-blend-mode: soft-light;
+}
+.forest-preview[data-preview='background'] > .forest-art {
+  --model-height: 37%;
+}
+.forest-preview .forest-art:has(.forest-props) {
+  --model-x: 33%;
+}
+.forest-preview[data-preview='decor'] .forest-art:has(.forest-props) {
+  --model-height: 38%;
+  --model-x: 27%;
 }
 .forest-preview .forest-props canvas {
-  left: 25%;
-  top: 80%;
-  height: 34%;
+  left: 71%;
+  top: 72%;
+  height: min(34cqh, 38cqw);
   width: auto;
 }
-.forest-preview .forest-props canvas + canvas {
-  left: 75%;
-  top: 76%;
-  height: 29%;
-  transform: translate(-50%, -94%) scaleX(-1);
+.forest-preview[data-preview='decor'] .forest-props canvas {
+  left: 64%;
+  height: min(46cqh, 50cqw);
+}
+.forest-preview > .forest-art::before {
+  position: absolute;
+  content: '';
+  top: 71%;
+  left: var(--model-x);
+  transform: translate(-50%, -50%);
+  height: 5%;
+  width: 23%;
+  border-radius: 50%;
+  background: #28162694;
+  filter: blur(4px);
+  z-index: 1;
 }
 .forest-preview .preview-traveler {
   position: absolute;
-  top: 80%;
-  left: 50%;
-  transform: translate(-50%, -94%);
-  height: 43%;
+  top: 72%;
+  left: var(--model-x);
+  transform: translate(-50%, -96%);
+  height: var(--model-height);
   width: auto;
-  image-rendering: pixelated;
+  z-index: 1;
   filter: drop-shadow(0 2px 1px #2e1b358f);
+}
+.wardrobe-swatch .forest-sky {
+  width: 100%;
+  height: 100%;
+}
+#walker > canvas:first-of-type {
+  height: 123.53%;
+  top: auto;
+  bottom: 0;
+  image-rendering: auto;
+}
+#world:not([data-accessory='bare']) #walker::before {
+  top: -15px;
+}
+#walker .forest-effect,
+.forest-preview > .forest-effect {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(365px, 85vw);
+  height: auto;
+  transform: translate(-50%, -65%);
+  z-index: 4;
+  pointer-events: none;
+  image-rendering: auto;
+}
+.forest-preview > .forest-effect {
+  width: auto;
+  height: min(103cqh, 99cqw);
+  transform: translate(-50%, -50%);
 }
