@@ -62,7 +62,7 @@ $('.close').onclick = () => modal.close();
 modal.addEventListener('click', (e) => {
   if (e.target === modal) modal.close();
 });
-function form(title, description, fields, submit, onSave, success, afterSave) {
+function form(title, description, fields, submit, onSave, success, afterSave, afterRender) {
   openDialog(
     title,
     `<p class="helper">${description}</p><form class="fields">${fields}<p class="form-error" role="alert"></p><div class="actions"><button class="gold" type="submit">${submit}</button>${btn('取消', 'close')}</div></form>`
@@ -70,6 +70,7 @@ function form(title, description, fields, submit, onSave, success, afterSave) {
   modal.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();
     const submitButton = e.currentTarget.querySelector('button[type=submit]');
+    if (submitButton.disabled) return;
     const values = new FormData(e.currentTarget);
     submitButton.disabled = true;
     try {
@@ -77,6 +78,7 @@ function form(title, description, fields, submit, onSave, success, afterSave) {
       modal.close();
       afterSave?.();
       render();
+      await afterRender?.();
       notify(success);
     } catch (error) {
       report(error);
@@ -116,10 +118,8 @@ function newStar() {
       return { action: 'star', id: starId, text, mood: v.get('mood') };
     },
     '你的心情星已升上夜空。',
-    () => {
-      roomView.page = 0;
-      roomView.newStar = starId;
-    }
+    null,
+    () => StarDome.launch(starId)
   );
 }
 function mealForm() {
@@ -284,7 +284,10 @@ function render() {
     )
     .join('');
   if (sheet.dataset.room) renderRoom(place);
-  else panel.replaceChildren();
+  else {
+    StarDome.unmount();
+    panel.replaceChildren();
+  }
   decorate();
   refreshStarLetter();
   refreshWardrobe();

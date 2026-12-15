@@ -3,16 +3,15 @@ const roomView = {
   date: '',
   mentor: '',
   openLetter: false,
-  diaryId: null,
-  newStar: null
+  diaryId: null
 };
 const roomMeta = {
   stars: {
     en: 'STELLAR OBSERVATORY',
-    instruction: '點開一顆星，讀讀旅人的心情，寫一封回信。'
+    instruction: '拖曳星空，尋找一顆讓你停下來的星。'
   },
   meals: { en: 'WOODLAND TAVERN', instruction: '選一張桌牌，看看誰在等飯友。' },
-  diary: { en: 'THE BOOK COTTAGE', instruction: '翻開書頁，留住今天的心情。' },
+  diary: { en: 'THE BOOK COTTAGE', instruction: '輕點書頁下角，翻閱留在這裡的日常。' },
   booking: {
     en: 'MOONLIT TREEHOUSE',
     instruction: '翻一張邀約卡，查看師長的談話時段。'
@@ -23,13 +22,13 @@ const roomMeta = {
   }
 };
 function resetRoomView() {
+  StarDome.reset();
   Object.assign(roomView, {
     page: 0,
     date: '',
     mentor: '',
     openLetter: false,
-    diaryId: null,
-    newStar: null
+    diaryId: null
   });
   diaryFilter = '';
 }
@@ -55,23 +54,7 @@ function emptyProp(text) {
   return `<p class="scene-empty">${text}</p>`;
 }
 function starRoom() {
-  const { slice, count } = pageOf(data.stars, 5);
-  const positions = [
-    [24, 41],
-    [57, 26],
-    [76, 61],
-    [40, 73],
-    [84, 18]
-  ];
-  const points = slice.map((_, i) => positions[i].join(',')).join(' ');
-  const stars = slice
-    .map((s, i) => {
-      const [x, y] = positions[i];
-      return `<button type="button" class="mood-star${roomView.newStar === s.id ? ' newborn' : ''}" data-action="read-star" data-id="${esc(s.id)}" style="--x:${x}%;--y:${y}%;--light:${moods[s.mood] || '#ffe3ac'}" aria-label="閱讀${esc(s.author)}的${esc(s.mood)}星"><span class="star-sigil" aria-hidden="true">✦</span><span class="star-label">${esc(s.mood)}</span></button>`;
-    })
-    .join('');
-  roomView.newStar = null;
-  return `<div class="sky-field play-area" aria-label="可點選的心情星"><div class="optics" aria-hidden="true"><span>N</span></div><div class="sky-plot"><svg class="constellation" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}" fill="none" vector-effect="non-scaling-stroke"/></svg>${stars || emptyProp('夜空還沒有心情星。發射第一顆星吧。')}</div></div>${roomFoot(`✧　${data.stars.length} 顆心情星`, pageControls(count, '片星空') + btn('✦　發射心情星', 'new-star', '', 'gold'))}`;
+  return StarDome.markup(data.stars);
 }
 function mealRoom() {
   const { slice, count } = pageOf(data.meals, 2);
@@ -105,14 +88,14 @@ function diaryRoom() {
     const index = pages.findIndex((d) => d.id === roomView.diaryId);
     if (index >= 0) roomView.page = index;
   }
-  const { slice, count } = pageOf(pages, 1),
+  const { slice, count } = pageOf(diaryFilter ? pages : [...pages, null], 1),
     entry = slice[0];
   roomView.diaryId = entry?.id || null;
   const [year, month, date] = (entry?.date || day()).split('-');
   const contents = entry
     ? `<div class="page-caption">${esc(year)} 年 ${esc(month)} 月</div><div class="journal-day">${esc(date)}<span>日</span></div><div class="journal-mood">✧　${esc(entry.mood)}</div>`
-    : `<div class="book-flower">❦</div><p>我的日記</p>`;
-  return `<div class="journal-stage play-area"><div class="open-book"><div class="book-left"><div class="book-ribbon"></div>${contents}<label class="date-filter" for="diary-date">依日期找書頁<input id="diary-date" type="date" value="${esc(diaryFilter)}"></label>${diaryFilter ? btn('顯示全部', 'clear-filter', '', 'text-button') : ''}</div><article class="book-right"><div class="page-caption">私人手記</div>${entry ? `<p class="journal-text">${esc(entry.text)}</p><div class="ink-actions">${btn('編輯', 'edit-diary', entry.id, 'text-button')}${btn('刪除', 'delete-diary', entry.id, 'text-button')}</div>` : `<p class="journal-text">${diaryFilter ? '這天沒有日記，可以改選日期。' : '書頁還空著，寫下今天的第一句話吧。'}</p>`}<small class="folio-number">—　${entry ? roomView.page + 1 : '✧'}　—</small></article></div></div>${roomFoot(usingAccount() ? '私人日記 · 帳號保存' : '私人日記 · 僅存於這個瀏覽器', pageControls(count, '頁') + btn('✎　新增日記', 'new-diary', '', 'gold'))}`;
+    : `<div class="book-flower">❦</div><p>新的篇章</p><small class="blank-page-date">${esc(year)} · ${esc(month)} · ${esc(date)}</small>`;
+  return `<div class="journal-stage play-area"><div class="open-book" tabindex="-1" aria-label="日記書本"><div class="book-left"><div class="book-ribbon" aria-hidden="true"></div>${contents}<label class="date-filter" for="diary-date">依日期找書頁<input id="diary-date" type="date" value="${esc(diaryFilter)}"></label>${diaryFilter ? btn('顯示全部', 'clear-filter', '', 'text-button') : ''}</div><article class="book-right"><div class="page-caption">私人手記</div>${entry ? `<p class="journal-text">${esc(entry.text)}</p><div class="ink-actions">${btn('編輯', 'edit-diary', entry.id, 'text-button')}${btn('刪除', 'delete-diary', entry.id, 'text-button')}</div>` : `<p class="journal-text">${diaryFilter ? '這天沒有日記，可以改選日期。' : '這一頁，留給下一段日常。\n\n不必是特別的一天，想記下的都值得留下。'}</p>${diaryFilter ? '' : btn('✎　在這一頁寫日記', 'new-diary', '', 'text-button blank-page-write')}`}<small class="folio-number">—　${roomView.page + 1}　—</small></article><span class="book-spine" aria-hidden="true"></span><button type="button" class="book-corner corner-previous" data-room="previous" aria-label="翻到上一頁" ${roomView.page === 0 ? 'disabled' : ''}>‹</button><button type="button" class="book-corner corner-next" data-room="next" aria-label="翻到下一頁" ${roomView.page === count - 1 ? 'disabled' : ''}>›</button></div><span class="book-turn-status" role="status" aria-live="polite"></span></div>${roomFoot(usingAccount() ? '私人日記 · 帳號保存' : '私人日記 · 僅存於這個瀏覽器', pageControls(count, '頁') + btn('✎　新增日記', 'new-diary', '', 'gold'))}`;
 }
 function bookingRoom() {
   const mine = data.booking.filter((b) => b.mine);
@@ -213,6 +196,8 @@ function mailRoom() {
   return `<div class="post-stage play-area">${opened || envelope || emptyProp('信箱目前是空的。投進第一封校園提議吧。')}${btn('✎　投遞提議', 'new-idea', '', 'mail-slot-action')}</div>${roomFoot(`✉　${data.ideas.length} 封匿名來信`, pageControls(count, '封'))}`;
 }
 function renderRoom(place) {
+  DiaryBook.stop();
+  StarDome.unmount();
   const painters = {
     stars: starRoom,
     meals: mealRoom,
@@ -231,8 +216,12 @@ function renderRoom(place) {
       : painters[place.id]();
   const meta = roomMeta[place.id];
   panel.innerHTML = `<header class="room-heading"><div class="room-kicker"><span>✧</span> ${meta.en}</div><h2 id="module-title">${place.name}</h2><p>${meta.instruction}</p></header>${content}<span class="data-mark">${demoMode ? '虛構展示' : usingAccount() ? '帳號保存' : '本機原型'}</span>`;
+  if (place.id === 'stars' && !loading && !readError) StarDome.mount(panel, data.stars);
 }
 function handleRoomAction(action, id) {
+  const turningDiary = selected === 'diary' && ['previous', 'next'].includes(action);
+  if (turningDiary && DiaryBook.busy()) return;
+  const previousSpread = turningDiary ? DiaryBook.snapshot(panel) : null;
   switch (action) {
     case 'previous':
     case 'next':
@@ -275,26 +264,7 @@ function handleRoomAction(action, id) {
       return;
   }
   render();
-  if (
-    selected === 'diary' &&
-    ['previous', 'next'].includes(action) &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    const page = panel.querySelector('.book-right');
-    page?.animate(
-      [
-        {
-          transform:
-            'perspective(650px) rotateY(' +
-            (action === 'next' ? '-18' : '18') +
-            'deg)',
-          opacity: 0.68
-        },
-        { transform: 'none', opacity: 1 }
-      ],
-      { duration: 260, easing: 'ease-out' }
-    );
-  }
+  if (turningDiary && DiaryBook.turn(panel, action, previousSpread)) return;
   const focus = {
     mentor: '#visit-date',
     deck: '[data-room="mentor"]',

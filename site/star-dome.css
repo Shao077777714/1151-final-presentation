@@ -1,0 +1,185 @@
+/* The observatory fills the viewport; the other forest rooms keep their size. */
+dialog#sheet[data-room='stars']:not([data-room='']) {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+#sheet[data-room='stars'] .sheet-inner,
+#sheet[data-room='stars'] #module {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #070e20;
+}
+#sheet[data-room='stars'] #module::before { display: none; }
+#sheet[data-room='stars'] .room-heading {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 28px 36px 50px;
+  background: linear-gradient(#050b18da, transparent);
+}
+#sheet[data-room='stars'] #module-title {
+  font-size: clamp(1.65rem, 3vw, 2.6rem);
+  margin: 6px 0;
+}
+#sheet[data-room='stars'] .room-heading p {
+  font-size: 0.86rem;
+  color: #c5cfe0;
+}
+dialog#sheet[data-room='stars']:not([data-room='']) .return-link { top: 26px; right: 30px; }
+#sheet[data-room='stars'] .data-mark { top: 67px; right: 38px; z-index: 2; }
+.dome-field {
+  flex: 1;
+  background: #101a39;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline-offset: -5px;
+}
+.dome-field::before,
+.star-flight::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  background: url('assets/room-stars.webp') center/cover no-repeat;
+  transform: translate(var(--sky-pan-x, 0px), var(--sky-pan-y, 0px));
+  pointer-events: none;
+}
+.dome-field::before { transition: transform 160ms ease-out; }
+.dome-field.is-dragging::before { transition: none; }
+.dome-field.is-dragging, .dome-field.is-dragging * { cursor: grabbing; }
+.dome-canvas, .dome-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dome-stars { pointer-events: none; }
+.dome-star { pointer-events: auto; transform: translate(-50%, -50%) scale(var(--depth, 1)); }
+.dome-star[hidden] { display: none; }
+.dome-star .star-sigil {
+  width: 39px;
+  height: 39px;
+  font-size: 26px;
+  border-color: #e9deb140;
+  background: transparent;
+  box-shadow: 0 0 35px -8px var(--light);
+}
+.dome-star .star-sigil::after { border-style: solid; border-color: #e9deb122; inset: -6px; }
+.dome-star .star-label { background: #0b1225a6; font-size: 0.72rem; }
+.dome-star:hover .star-sigil, .dome-star:focus-visible .star-sigil {
+  box-shadow: 0 0 30px -2px var(--light);
+  border-color: var(--light);
+}
+.dome-reticle {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: #e3d4b33b;
+  font: 22px Georgia;
+  pointer-events: none;
+}
+.dome-bearing {
+  position: absolute;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #b1bfd3;
+  font: 0.7rem var(--mono);
+  letter-spacing: 0.13em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dome-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 12px; right: 12px;
+  margin: 0;
+  color: #ece0c8;
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+}
+.dome-hint span { display: block; margin-top: 7px; color: #91a4be; font-size: 0.7rem; letter-spacing: 0.02em; }
+.dome-foot { position: relative; z-index: 3; min-height: 82px; background: #080f1c; border-color: #d3c39330; padding: 14px 32px; }
+.dome-foot .dome-summary { display: grid; gap: 5px; font-size: 0.86rem; }
+.dome-visible { color: #91a4be; font-size: 0.72rem; }
+.dome-tools > .secondary, .dome-catalog summary { font-size: 0.8rem; padding: 10px 12px; }
+.dome-catalog summary { cursor: pointer; color: #e4d6bd; border: 1px solid #67738180; border-radius: 5px; list-style: none; }
+.dome-catalog summary::after { content: ' ＋'; color: #a3b2c9; }
+.dome-catalog[open] summary::after { content: ' −'; }
+.dome-catalog-panel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 24px;
+  width: 340px;
+  max-width: calc(100vw - 28px);
+  border: 1px solid #7a7f8b;
+  border-radius: 8px;
+  padding: 18px;
+  background: #101a2bf5;
+  box-shadow: 0 12px 45px #0008;
+}
+.dome-catalog-panel h3 { margin: 0; font: 1.1rem var(--serif); color: #f5dca6; }
+.dome-catalog-panel p { color: #9cacc1; font-size: 0.78rem; margin: 8px 0 14px; }
+.dome-catalog-panel ul { margin: 0; padding: 0; list-style: none; max-height: min(48dvh, 370px); overflow: auto; }
+.dome-catalog-panel li + li { border-top: 1px solid #859bb32b; }
+.dome-catalog-panel button { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; padding: 12px 2px; background: transparent; color: #f3e7d1; border: 0; }
+.dome-catalog-panel button:hover { background: #ffffff09; }
+.dome-catalog-panel button > span:nth-child(2) { flex: 1; min-width: 0; }
+.dome-catalog-panel small { display: block; color: #9cacc1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 5px; }
+dialog.star-flight {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #101a39;
+  color: #eee1c4;
+  overflow: hidden;
+}
+.star-flight::backdrop { background: #070e20; }
+.star-flight canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
+.flight-caption { position: absolute; bottom: 12%; left: 20px; right: 20px; text-align: center; pointer-events: none; }
+.flight-caption small { letter-spacing: 0.25em; color: #9eafc8; font-size: 0.74rem; }
+.flight-caption p { font: 1.2rem/1.8 var(--serif); letter-spacing: 0.12em; }
+.flight-skip { position: absolute; top: 24px; right: 24px; font-size: 0.8rem; }
+@media (max-width: 650px) {
+  #sheet[data-room='stars'] .room-heading { padding: 24px 19px 40px; }
+  #sheet[data-room='stars'] .room-kicker { max-width: 65%; font-size: 0.56rem; }
+  #sheet[data-room='stars'] .room-heading p { font-size: 0.75rem; max-width: 90%; }
+  dialog#sheet[data-room='stars']:not([data-room='']) .return-link { top: 18px; right: 13px; }
+  #sheet[data-room='stars'] .data-mark { top: 54px; right: 20px; }
+  .dome-foot { min-height: 110px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); gap: 10px; }
+  .dome-foot .dome-summary { display: flex; justify-content: space-between; width: 100%; }
+  .dome-foot .dome-tools { width: 100%; justify-content: space-between; margin: 0; gap: 6px; }
+  .dome-tools > .secondary, .dome-catalog summary { padding: 9px 8px; font-size: 0.74rem; }
+  .dome-catalog-panel { right: 12px; }
+  .dome-hint { font-size: 0.76rem; }
+  .dome-hint span { font-size: 0.65rem; }
+  .flight-caption p { font-size: 1rem; }
+}
+@media (max-height: 500px) {
+  #sheet[data-room='stars'] .room-heading { padding-top: 12px; }
+  #sheet[data-room='stars'] .room-heading p { display: none; }
+  #sheet[data-room='stars'] #module-title { font-size: 1.5rem; }
+  .dome-foot { min-height: 60px; }
+  .dome-hint { bottom: 8px; }
+  .dome-hint span { display: none; }
+  .dome-bearing { bottom: 40px; }
+  .flight-caption { bottom: 2%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dome-field::before { transition: none; }
+}
