@@ -21,6 +21,7 @@ function setup(reduced = false) {
     querySelector: () => dialog.open ? dialog : null,
     getElementById: id => id === 'play-effect' ? button : walker,
     createElement: () => ({
+      dataset: {},
       setAttribute() {}, getContext: () => null,
       remove() { this.isConnected = false; }
     })

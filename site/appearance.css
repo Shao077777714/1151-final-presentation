@@ -104,6 +104,8 @@
   filter: drop-shadow(0 0 6px #ffdf86);
 }
 .forest-preview {
+  --model-x: 50%;
+  --model-height: 53cqh;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -111,10 +113,9 @@
   background: #122338;
 }
 .forest-preview > .forest-art {
-  --model-x: 50%;
-  --model-height: 53%;
   position: absolute;
   inset: 0;
+  z-index: 0;
 }
 .forest-preview .terrain {
   /* Align the feet with the wooden dais regardless of the shape of the preview. */
@@ -135,14 +136,14 @@
   background: linear-gradient(180deg, var(--sky-haze) 32%, transparent 70%);
   mix-blend-mode: soft-light;
 }
-.forest-preview[data-preview='background'] > .forest-art {
-  --model-height: 37%;
+.forest-preview[data-preview='background'] {
+  --model-height: 37cqh;
 }
-.forest-preview .forest-art:has(.forest-props) {
+.forest-preview:has(.forest-props) {
   --model-x: 33%;
 }
-.forest-preview[data-preview='decor'] .forest-art:has(.forest-props) {
-  --model-height: 38%;
+.forest-preview[data-preview='decor']:has(.forest-props) {
+  --model-height: 38cqh;
   --model-x: 27%;
 }
 .forest-preview .forest-props canvas {
@@ -170,12 +171,13 @@
 }
 .forest-preview .preview-traveler {
   position: absolute;
-  top: 72%;
+  /* Extra transparent headroom fits tall hats without moving the original feet. */
+  top: calc(72% + var(--model-height) * .04);
   left: var(--model-x);
-  transform: translate(-50%, -96%);
-  height: var(--model-height);
+  transform: translate(-50%, -100%);
+  height: calc(var(--model-height) * 104 / 84);
   width: auto;
-  z-index: 1;
+  z-index: 2;
   filter: drop-shadow(0 2px 1px #2e1b358f);
 }
 .wardrobe-swatch .forest-sky {
@@ -183,7 +185,7 @@
   height: 100%;
 }
 #walker > canvas:first-of-type {
-  height: 123.53%;
+  height: calc(100% * 104 / 68);
   top: auto;
   bottom: 0;
   image-rendering: auto;
@@ -206,9 +208,19 @@
   image-rendering: auto;
 }
 .forest-preview > .forest-effect {
+  left: var(--model-x);
   width: auto;
   height: min(103cqh, 99cqw);
   transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.forest-preview > .forest-effect[data-effect='sparkler'] {
+  /* The rod's grip is (124,184) in its 320×240 artwork; the hand is (39,52.5)
+     in the original 52×84 traveler, independent of preview aspect ratio. */
+  left: calc(var(--model-x) + var(--model-height) * 13 / 84);
+  top: calc(72% - var(--model-height) * .335);
+  height: var(--model-height);
+  transform: translate(-38.75%, -76.666667%);
 }
 #play-effect {
   min-width: 9.25em;

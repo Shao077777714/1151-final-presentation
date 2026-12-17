@@ -982,6 +982,7 @@ function playForestEffect(container, id) {
   activeEffect?.stop();
   const canvas = document.createElement('canvas');
   canvas.className = 'forest-effect';
+  canvas.dataset.effect = id;
   canvas.width = 640;
   canvas.height = 480;
   canvas.setAttribute('aria-hidden', 'true');

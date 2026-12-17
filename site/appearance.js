@@ -70,7 +70,7 @@ function renderForestPreview(container, equipped = {}, category = '') {
   const sprite = document.createElement('canvas');
   sprite.className = 'preview-traveler';
   paintTraveler(sprite, 'down', 0, outfit, equipped.accessory);
-  scene.append(sprite);
   container.classList.add('forest-preview');
-  container.replaceChildren(scene);
+  // Keep the model above the effect canvas in the same preview stacking context.
+  container.replaceChildren(scene, sprite);
 }

@@ -9,7 +9,7 @@ function paintTraveler(canvas, facing, step, outfit = 'traveler', accessory = 'b
   pendingSprites.delete(canvas);
   const scale = canvas.classList.contains('preview-traveler') ? 6 : 2;
   if (canvas.width !== 52 * scale) canvas.width = 52 * scale;
-  if (canvas.height !== 84 * scale) canvas.height = 84 * scale;
+  if (canvas.height !== 104 * scale) canvas.height = 104 * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const [deep, shade, cloth, mid, light, thread] = travelerCloth[outfit] || travelerCloth.traveler;
@@ -43,6 +43,7 @@ function paintTraveler(canvas, facing, step, outfit = 'traveler', accessory = 'b
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.scale(scale, scale);
+  ctx.translate(0, 20);
   if (facing === 'left') {
     ctx.translate(52, 0);
     ctx.scale(-1, 1);
@@ -162,9 +163,7 @@ function paintTraveler(canvas, facing, step, outfit = 'traveler', accessory = 'b
   chip(40,60,1,5,'#926740'); chip(46,60,1,5,'#926740');
   ctx.restore();
   if (accessory !== 'bare') {
-    ctx.scale(2, 2);
-    // The brim meets the brow seam, with three logical pixels clear above the eyes.
-    illustrate(ctx, accessory, side ? 2.3 : 1.8, .25, 21, 15);
+    paintWornAccessory(ctx, accessory, side ? 26 : 24.5, 20);
   }
   ctx.restore();
 }
