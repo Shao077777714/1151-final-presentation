@@ -1,0 +1,119 @@
+{
+  "tool": "OpenAI built-in ImageGen",
+  "date": "2026-12-17",
+  "reference": "Original project traveler, accessory themes, and the c-traveler integrated-character atlas",
+  "groups": {
+    "a": [
+      "bunny",
+      "sprout",
+      "antlers",
+      "bow",
+      "cat"
+    ],
+    "b": [
+      "crown",
+      "wizard",
+      "chef",
+      "pirate",
+      "mushroom"
+    ],
+    "c": [
+      "propeller",
+      "straw",
+      "lotus",
+      "headset",
+      "santa"
+    ],
+    "d": [
+      "sailor",
+      "feather",
+      "acorn",
+      "panda",
+      "candle"
+    ],
+    "e": [
+      "viking",
+      "beret",
+      "frog",
+      "cloud",
+      "halo"
+    ]
+  },
+  "assets": {
+    "a-plum": {
+      "file": "a-plum.png",
+      "generatedFile": "exec-d82a2d25-0727-45bc-a886-6508b4d9b3d9.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted PLUM / BERRY PURPLE: shadows #3d2946/#613a5d, middle #8e5079/#ad6d91, highlights #d6a0ad, embroidery #f6cda6. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "a-sage": {
+      "file": "a-sage.png",
+      "generatedFile": "exec-9695c54c-eefd-4a5e-b289-8e5b9b7cb84c.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted SAGE OLIVE GREEN: shadows #303e32/#48583a, middle #71804a/#96a35e, highlights #c3c58a, embroidery #f4df9d. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "a-traveler": {
+      "file": "a-traveler.png",
+      "generatedFile": "exec-309a80f7-0984-4033-b360-58ac8255864d.png",
+      "prompt": "Use case: stylized-concept. Use the supplied atlas as the exact character identity, illustration style, body proportions, clothes, lantern, three viewing directions, and transparent-cutout quality reference. Produce one complete production character atlas with exactly THREE equal columns and FIVE rows: each row shows FRONT, RIGHT PROFILE, BACK of the same fully dressed traveler. Same body scale in all 15 cells, feet aligned within each row, generous transparent gutters. Actual complete character illustrations, not floating accessory cutouts. The hood is lowered around the neck/shoulders so accessories are naturally fitted to brown hair and ears, with coherent contact shadows. Deep TEAL cloak, beige embroidery, brown hair/skin/bag/boots, right-hand golden lantern. Keep head/body/hand proportions matching reference. Accessories must be wearable human-head scale, narrow bands or fitted hat openings, about 1–1.15 head widths (brims max 1.35), small ear decorations, face and eyes unobstructed. Transparent alpha, no background/ground/floor shadows/grid/labels/text/watermarks. No colored exterior fringe or debris. Replace the row accessories with these FIVE looks, top to bottom ONLY: 1) a slim cream-and-pink rabbit-ear headband, short upright plush ears each only about 0.4 head height; 2) a slim gold headband with two small fresh green sprout leaves; 3) a fitted forest deer-antler headband, modest brown branching antlers about half a head tall, with tiny holly leaves; 4) one modest burgundy-pink ribbon bow worn naturally in the hair at the crown, about 0.65 head width; 5) a thin dark cat-ear headband, small black triangular ears with pink inner fur. Redraw each head and hairstyle for real wear; show physically correct side and rear views. Keep every full body and lantern, no oversized props."
+    },
+    "b-plum": {
+      "file": "b-plum.png",
+      "generatedFile": "exec-3528fd69-a01b-4af3-899f-f6ad2ef4431a.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted PLUM / BERRY PURPLE: shadows #3d2946/#613a5d, middle #8e5079/#ad6d91, highlights #d6a0ad, embroidery #f6cda6. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "b-sage": {
+      "file": "b-sage.png",
+      "generatedFile": "exec-aeb156ab-d0d3-4986-9346-5da206ddec05.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted SAGE OLIVE GREEN: shadows #303e32/#48583a, middle #71804a/#96a35e, highlights #c3c58a, embroidery #f4df9d. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "b-traveler": {
+      "file": "b-traveler.png",
+      "generatedFile": "exec-6fac1007-70bd-454c-a259-bc4e0d2677f6.png",
+      "prompt": "Use case: stylized-concept. Use the supplied atlas as the exact character identity, illustration style, body proportions, clothes, lantern, three viewing directions, and transparent-cutout quality reference. Produce one complete production character atlas with exactly THREE equal columns and FIVE rows: each row shows FRONT, RIGHT PROFILE, BACK of the same fully dressed traveler. Same body scale in all 15 cells, feet aligned within each row, generous transparent gutters. Actual complete character illustrations, not floating accessory cutouts. The hood is lowered around the neck/shoulders so accessories are naturally fitted to brown hair and ears, with coherent contact shadows. Deep TEAL cloak, beige embroidery, brown hair/skin/bag/boots, right-hand golden lantern. Keep head/body/hand proportions matching reference. Accessories must be wearable human-head scale, narrow bands or fitted hat openings, about 1–1.15 head widths (brims max 1.35), small ear decorations, face and eyes unobstructed. Transparent alpha, no background/ground/floor shadows/grid/labels/text/watermarks. No colored exterior fringe or debris. Replace row accessories with these FIVE fitted hats, top to bottom: 1) a modest low golden royal crown with tiny red jewels, band fitting around the hair; 2) an indigo-purple wizard hat with small golden stars and a gently bent tip, brim about 1.2 head widths, height above head at most 0.8 head; 3) a soft white chef's toque with a short fitted cuff and modest puffy top; 4) a fitted dark navy tricorn pirate hat with thin golden trim and a small burgundy feather; 5) a small red mushroom cap with ivory spots and a softly gilled brim, sized as a wearable hat, not an umbrella. Keep all faces clear. Fold the cloak hood back so hats replace the hood over the head. Complete newly illustrated dressed characters with matching contact shadows."
+    },
+    "c-plum": {
+      "file": "c-plum.png",
+      "generatedFile": "exec-fe926b93-ef50-4c2c-b986-8035e232ba79.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. Edit ONLY the cloak, lowered hood and tunic fabric of ALL 15 complete characters in this atlas from deep teal to muted PLUM / BERRY PURPLE: shadows #3d2946/#613a5d, middle #8e5079/#ad6d91, highlights #d6a0ad, warm light embroidery #f6cda6. Preserve every accessory exactly: propeller cap, straw hat, lotus tiara, headphones, red winter hat remain their original colors. Preserve brown hair, skin, satchel, belt, boots and lantern. Keep exact 3-column by 5-row layout, every face/pose/body size, transparent background, and contact-fitting headwear. No change to silhouette, position, style or item proportions. This is one final game atlas, no text or background."
+    },
+    "c-sage": {
+      "file": "c-sage.png",
+      "generatedFile": "exec-d56951eb-7c70-45fb-b49d-367863e4bc30.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. Edit ONLY the cloak, lowered hood and tunic fabric of ALL 15 complete characters in this atlas from deep teal to muted SAGE OLIVE GREEN: shadows #303e32/#48583a, middle #71804a/#96a35e, highlights #c3c58a, warm light embroidery #f4df9d. Preserve every accessory exactly: propeller cap, straw hat, lotus tiara, headphones, red winter hat remain their original colors. Preserve brown hair, skin, satchel, belt, boots and lantern. Keep exact 3-column by 5-row layout, every face/pose/body size, transparent background, and contact-fitting headwear. No change to silhouette, position, style or item proportions. This is one final game atlas, no text or background."
+    },
+    "c-traveler": {
+      "file": "c-traveler-v3.png",
+      "generatedFile": "exec-d27c3a68-1091-4ac3-93c4-f9bcefb44936.png",
+      "prompt": "Use case: stylized-concept. Create a NEW transparent RPG game character sprite atlas, using the supplied traveler picture ONLY as a reference for the same small brown-haired traveler, warm skin, square dark eyes, deep teal cloak with beige embroidery, brown shoulder bag and boots, right-hand golden lantern. Ignore the scenery. Illustrate the whole dressed person, with fitted accessories interacting naturally with hair/ears and with the cloak hood lowered onto the shoulders. Same painterly pixel-art detail, approximately 3-heads tall, no giant headwear or pasted icons.\nExactly 15 full-body sprites, arranged in 3 columns and 5 rows. Each row is the same outfit viewed from FRONT, RIGHT PROFILE, BACK, in that column order. Row 1: teal propeller cap with a small red rotor. Row 2: fitted straw hat with burgundy ribbon and wheat. Row 3: small pink lotus flower tiara. Row 4: teal-and-brass headphones, small earcups on actual ears, band pressed to hair, clear face and eyes. Row 5: red winter hat with white fur cuff and pompom.\nProportions: ordinary hats fit around the head at 1.0–1.15 head widths, straw brim at most 1.35 head widths, earcups only 0.35 head height. All body heights equal, same face, hands, lantern scale and boots. Full body visible in every cell. Regular equal 3×5 invisible grid, generous EMPTY transparent gutters separating cells. Body center x=50% of its cell, boots at 92% cell height, unadorned head top at 24%. No limbs or hats crossing cell boundaries.\nUse clean natural dark-brown silhouettes and gentle antialiasing. Absolutely no red, magenta, green or yellow outline/halo/chroma-key pixels around silhouettes, no floating specks or debris. Red occurs ONLY inside the rotor, ribbon or winter hat; no red outside those surfaces. Background is actual transparent alpha, not an opaque color and not a checkerboard. No ground, scenery, floor shadow, lettering, labels, borders, watermark. Render one large clean portrait atlas."
+    },
+    "d-plum": {
+      "file": "d-plum.png",
+      "generatedFile": "exec-3478076c-96c7-4bc1-a49e-f629ccd035b9.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted PLUM / BERRY PURPLE: shadows #3d2946/#613a5d, middle #8e5079/#ad6d91, highlights #d6a0ad, embroidery #f6cda6. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "d-sage": {
+      "file": "d-sage.png",
+      "generatedFile": "exec-0de637d2-0640-4654-94a1-63d8ce51b795.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted SAGE OLIVE GREEN: shadows #303e32/#48583a, middle #71804a/#96a35e, highlights #c3c58a, embroidery #f4df9d. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "d-traveler": {
+      "file": "d-traveler.png",
+      "generatedFile": "exec-8cdb2354-4aa4-4a87-9769-3f1f8901efc5.png",
+      "prompt": "Use case: stylized-concept. Use the supplied atlas as the exact character identity, illustration style, body proportions, clothes, lantern, three viewing directions, and transparent-cutout quality reference. Produce one complete production character atlas with exactly THREE equal columns and FIVE rows: each row shows FRONT, RIGHT PROFILE, BACK of the same fully dressed traveler. Same body scale in all 15 cells, feet aligned within each row, generous transparent gutters. Actual complete character illustrations, not floating accessory cutouts. The hood is lowered around the neck/shoulders so accessories are naturally fitted to brown hair and ears, with coherent contact shadows. Deep TEAL cloak, beige embroidery, brown hair/skin/bag/boots, right-hand golden lantern. Keep head/body/hand proportions matching reference. Accessories must be wearable human-head scale, narrow bands or fitted hat openings, about 1–1.15 head widths (brims max 1.35), small ear decorations, face and eyes unobstructed. Transparent alpha, no background/ground/floor shadows/grid/labels/text/watermarks. No colored exterior fringe or debris.  Replace row accessories with exactly these FIVE worn looks, top to bottom: 1) a fitted white-and-navy sailor cap with a small golden anchor; 2) a modest peacock-feather hair fascinator, small gold lattice clip and short iridescent feather, face unobstructed; 3) a fitted brown acorn cupule cap with tiny oak leaves; 4) small white-and-black panda earmuffs with fur pads on the actual ears and a curved dark headband, pads each 0.35 head height, positioned outside the cheeks so both eyes and full face remain visible; 5) a tiny warm golden candle in a small brass holder on a fitted headband with a holly sprig, candle about half a head tall. Physically integrated headwear, lowered hood around neck, natural side/rear construction, no oversized objects."
+    },
+    "e-plum": {
+      "file": "e-plum.png",
+      "generatedFile": "exec-7a290a32-3902-429a-ad0d-6b5dc4c20518.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted PLUM / BERRY PURPLE: shadows #3d2946/#613a5d, middle #8e5079/#ad6d91, highlights #d6a0ad, embroidery #f6cda6. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "e-sage": {
+      "file": "e-sage.png",
+      "generatedFile": "exec-8e431079-b2f7-470c-8f96-0d491d665486.png",
+      "prompt": "Use case: identity-preserve, wardrobe color variation. In this complete 15-character transparent sprite atlas, recolor ONLY the cloak, lowered hood/scarf and tunic FABRIC of every full-body traveler from deep teal to muted SAGE OLIVE GREEN: shadows #303e32/#48583a, middle #71804a/#96a35e, highlights #c3c58a, embroidery #f4df9d. Preserve the existing painted embroidery and shading. Keep the exact brown hair, warm skin, face, hats/headbands/accessories, satchel, belt, boots, lantern, and accessory colors. Every accessory remains fitted naturally to the head at the same human-head proportions. Keep ALL FIFTEEN complete sprites in exactly the same three-column by five-row layout: front, right profile, back. Preserve identity, pose, face visibility, feet placement, body size, atlas spacing, and transparent alpha. No red or colored fringes, no scenery, ground, shadows, labels, text, borders, or watermark. Do not recolor the accessories or draw loose accessory layers; these remain coherent full dressed-character illustrations."
+    },
+    "e-traveler": {
+      "file": "e-traveler.png",
+      "generatedFile": "exec-bd512d82-1d18-4ded-9e04-d74eea26ac27.png",
+      "prompt": "Use case: stylized-concept. Use the supplied atlas as the exact character identity, illustration style, body proportions, clothes, lantern, three viewing directions, and transparent-cutout quality reference. Produce one complete production character atlas with exactly THREE equal columns and FIVE rows: each row shows FRONT, RIGHT PROFILE, BACK of the same fully dressed traveler. Same body scale in all 15 cells, feet aligned within each row, generous transparent gutters. Actual complete character illustrations, not floating accessory cutouts. The hood is lowered around the neck/shoulders so accessories are naturally fitted to brown hair and ears, with coherent contact shadows. Deep TEAL cloak, beige embroidery, brown hair/skin/bag/boots, right-hand golden lantern. Keep head/body/hand proportions matching reference. Accessories must be wearable human-head scale, narrow bands or fitted hat openings, about 1–1.15 head widths (brims max 1.35), small ear decorations, face and eyes unobstructed. Transparent alpha, no background/ground/floor shadows/grid/labels/text/watermarks. No colored exterior fringe or debris.  Replace row accessories with exactly these FIVE worn looks, top to bottom: 1) a fitted steel-and-brass Viking helmet with two short curled ivory horns, helmet crown follows skull; 2) a soft burgundy painter's beret, modestly slouched with a tiny golden brush/palette pin; 3) a fitted friendly green frog cap, two small raised frog eyes on top, no animal mask covering the face; 4) a small soft lavender cloud-shaped cap with tiny blue raindrop ornaments at the temples, not over the eyes; 5) a thin small golden halo, about 0.9 head width, hovering just 0.15 head height above the hair. Wearables remain correct human head scale in every front/profile/back view. No extra accessories, face visible."
+    }
+  }
+}

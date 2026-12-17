@@ -69,7 +69,13 @@ function renderForestPreview(container, equipped = {}, category = '') {
   if (decor !== 'none') scene.append(createForestProps(decor));
   const sprite = document.createElement('canvas');
   sprite.className = 'preview-traveler';
+  const alignHand = () => {
+    container.style.setProperty('--traveler-hand-x', String((Number(sprite.dataset.handX || 39)-26)/84));
+    container.style.setProperty('--traveler-hand-y', String((Number(sprite.dataset.handY || 72.5)-104)/84+.04));
+  };
+  sprite.addEventListener('travelerart', alignHand);
   paintTraveler(sprite, 'down', 0, outfit, equipped.accessory);
+  alignHand();
   container.classList.add('forest-preview');
   // Keep the model above the effect canvas in the same preview stacking context.
   container.replaceChildren(scene, sprite);

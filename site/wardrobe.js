@@ -20,7 +20,7 @@ function openWardrobe(initialItem) {
         <figure class="wardrobe-frame">
           <div class="wardrobe-landscape" aria-hidden="true"></div>
           <figcaption>
-            <span class="wardrobe-preview-label"></span>
+            <span class="wardrobe-preview-label" role="status" aria-live="polite"></span>
             <strong class="wardrobe-piece-name"></strong>
             <button type="button" class="wardrobe-replay" hidden>重播特效</button>
           </figcaption>
@@ -69,6 +69,9 @@ function openWardrobe(initialItem) {
     message: ''
   };
   wardrobeView = view;
+  node.querySelector('.wardrobe-landscape').addEventListener('travelerart', () => {
+    if (currentWardrobe(view)) updateWardrobePreviewLabel(view);
+  });
   function filterPieces() {
     view.selected = null;
     view.message = '';
@@ -118,6 +121,14 @@ function currentWardrobe(view) {
     modal.open &&
     modal.dataset.room === 'wardrobe'
   );
+}
+
+function updateWardrobePreviewLabel(view) {
+  const { node, category, selected } = view;
+  const state = node.querySelector('.preview-traveler')?.dataset.artStatus;
+  node.querySelector('.wardrobe-preview-label').textContent = state === 'loading'
+    ? '正在試戴…' : state === 'error' ? '造型圖片暫時無法載入'
+    : data.personal.equipped[category] === selected ? '使用中' : wardrobeCategories[category] + '預覽';
 }
 
 async function fetchWardrobeItems(view) {
@@ -234,9 +245,7 @@ function refreshWardrobe() {
   const replay = node.querySelector('.wardrobe-replay');
   replay.hidden = category !== 'effect' || selected.id === 'quiet';
   if (!replay.hidden) playForestEffect(preview, selected.id);
-  node.querySelector('.wardrobe-preview-label').textContent = applied
-    ? '使用中'
-    : wardrobeCategories[category] + '預覽';
+  updateWardrobePreviewLabel(view);
   node.querySelector('.wardrobe-piece-name').textContent = selected.name;
   const apply = node.querySelector('.wardrobe-apply');
   const position = node.querySelector('.wardrobe-position');

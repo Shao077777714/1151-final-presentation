@@ -215,10 +215,9 @@
   z-index: 1;
 }
 .forest-preview > .forest-effect[data-effect='sparkler'] {
-  /* The rod's grip is (124,184) in its 320×240 artwork; the hand is (39,52.5)
-     in the original 52×84 traveler, independent of preview aspect ratio. */
-  left: calc(var(--model-x) + var(--model-height) * 13 / 84);
-  top: calc(72% - var(--model-height) * .335);
+  /* Each complete character frame supplies its own hand position. */
+  left: calc(var(--model-x) + var(--model-height) * var(--traveler-hand-x, .1547619));
+  top: calc(72% + var(--model-height) * var(--traveler-hand-y, -.335));
   height: var(--model-height);
   transform: translate(-38.75%, -76.666667%);
 }

@@ -12,64 +12,6 @@ const hatSprites = {
   candle: [21, 980, 217, 261], viking: [246, 993, 259, 250], beret: [505, 1008, 239, 199],
   frog: [749, 1006, 230, 223], cloud: [989, 983, 261, 249]
 };
-// Source-sheet attachment points follow each inner brim/headband, rather than
-// the outer crop. Keep the original aspect ratio and fit the same hood in every view.
-const hatWear = {
-  crown: [42, 130, 160], bunny: [42, 108, 172], sprout: [42, 103, 114],
-  wizard: [46, 133, 183], antlers: [44, 140, 139], chef: [42, 133, 184],
-  pirate: [44, 133, 161], halo: [36, 105, 86, 8], mushroom: [44, 132, 164],
-  bow: [42, 128, 140], propeller: [42, 119, 173], straw: [46, 123, 183],
-  cat: [42, 112, 85], lotus: [44, 128, 168], headset: [40, 126, 60],
-  santa: [42, 120, 214], sailor: [42, 128, 146], feather: [42, 134, 184],
-  acorn: [42, 114, 174], panda: [40, 135, 74], candle: [42, 110, 155],
-  viking: [46, 134, 176], beret: [43, 119, 163], frog: [42, 124, 148],
-  cloud: [42, 122, 143]
-};
-function paintWornAccessory(ctx, id, headX, headY) {
-  const crop = hatSprites[id], fit = hatWear[id];
-  if (!crop || !fit) return;
-  const [width, seatX, seatY, float = 0] = fit;
-  const scale = width / crop[2];
-  if (id === 'panda') {
-    // The atlas has an icon-sized gap between the pads. Attach each pad beside
-    // the hood, keeping the band and both eyes visible at the worn scale.
-    const image = collectionImage('hats');
-    if (!image.complete) {
-      const transform = ctx.getTransform(), canvas = ctx.canvas;
-      const repaint = () => {
-        if (pendingSprites.get(canvas) !== repaint) return;
-        pendingSprites.delete(canvas);
-        ctx.save(); ctx.setTransform(transform);
-        paintWornAccessory(ctx, id, headX, headY);
-        ctx.restore();
-      };
-      pendingSprites.set(canvas, repaint);
-      image.addEventListener('load', repaint, { once: true });
-      return;
-    }
-    ctx.save();
-    ctx.strokeStyle = '#4d3c50';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (const side of [-1, 1]) {
-      ctx.moveTo(headX + side * 13, headY + 1);
-      ctx.quadraticCurveTo(headX + side * 18, headY + 5,
-        headX + side * 16.5, headY + 11);
-    }
-    ctx.stroke();
-    ctx.restore();
-    paintRegion(ctx, 'hats', [982, 749, 268, 116], headX - seatX * scale,
-      headY - seatY * scale, width, 116 * scale);
-    paintRegion(ctx, 'hats', [990, 850, 112, 123], headX - 24.25,
-      headY + 7, 112 / 123 * 17, 17);
-    paintRegion(ctx, 'hats', [1133, 846, 110, 128], headX + 8.75,
-      headY + 7, 110 / 128 * 17, 17);
-    return;
-  }
-  paintRegion(ctx, 'hats', crop, headX - seatX * scale,
-    headY - seatY * scale - float, width, crop[3] * scale);
-}
 const decorSprites = {
   piano: [6, 5, 238, 244], tent: [249, 5, 253, 242], teapot: [507, 27, 238, 214],
   swing: [750, 5, 259, 242], fountain: [1018, 7, 232, 240],

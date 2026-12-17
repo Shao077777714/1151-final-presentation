@@ -7,11 +7,17 @@ const travelerCloth = {
 
 function paintTraveler(canvas, facing, step, outfit = 'traveler', accessory = 'bare') {
   pendingSprites.delete(canvas);
+  WornTraveler.cancel(canvas);
   const scale = canvas.classList.contains('preview-traveler') ? 6 : 2;
   if (canvas.width !== 52 * scale) canvas.width = 52 * scale;
   if (canvas.height !== 104 * scale) canvas.height = 104 * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  canvas.dataset.artStatus = 'procedural';
+  canvas.dataset.handX = '39';
+  canvas.dataset.handY = '72.5';
+  delete canvas.dataset.wornAccessory;
+  if (accessory !== 'bare' && WornTraveler.paint(canvas, ctx, scale, facing, step, outfit, accessory)) return;
   const [deep, shade, cloth, mid, light, thread] = travelerCloth[outfit] || travelerCloth.traveler;
   const ink = '#302933', leather = '#835543', brass = '#e5b771';
   const side = facing === 'left' || facing === 'right';
@@ -162,8 +168,6 @@ function paintTraveler(canvas, facing, step, outfit = 'traveler', accessory = 'b
   chip(39,58,8,1,brass); chip(41,66,6,1,'#d69e56');
   chip(40,60,1,5,'#926740'); chip(46,60,1,5,'#926740');
   ctx.restore();
-  if (accessory !== 'bare') {
-    paintWornAccessory(ctx, accessory, side ? 26 : 24.5, 20);
-  }
   ctx.restore();
+  canvas.dispatchEvent(new Event('travelerart', { bubbles: true }));
 }

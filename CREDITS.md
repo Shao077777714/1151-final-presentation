@@ -1,5 +1,11 @@
 # 星空森林素材
 
+## 完整角色配件穿戴圖
+
+`site/assets/worn-travelers/` 的 15 張透明 PNG 圖集使用內建 OpenAI ImageGen 生成，沿用森林旅人的提燈、披風、皮靴與暖色像素風格。每張圖集包含五種配件的正面、側面、背面完整人物；三套服裝合計 225 幅。頭髮、帽緣、耳罩接觸位置及人體比例一併生成，原有 `collection-hats.webp` 僅保留作為商品圖示。
+
+每張採用的圖檔、原始生成檔名與完整提示詞均記錄於 [generation.json](site/assets/worn-travelers/generation.json)。`tools/build_worn_manifest.py` 只讀取透明度與定位點，產生 `site/worn-traveler-data.js` 和 `calibration.json`，不修改圖像像素。瀏覽器按需載入對應圖集，直接繪製完整人物，保留圖像比例。
+
 ## 森林餐酒館
 
 使用內建 OpenAI ImageGen 參照專案原有的 `room-meals.webp` 製作 `site/assets/meal-hall.png`，保留壁爐、木地板和暖色燈光。另生成兩張透明圖集，`meal-tables.png` 收錄麵包濃湯、麵食、便當和空桌，`meal-guests.png` 收錄四位飯友的正背面與空椅。場景依實際入座數排列圖集角色。走動的旅人沿用網站既有的角色繪製與服裝系統。
