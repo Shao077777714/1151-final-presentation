@@ -291,11 +291,6 @@
   grid-template-rows: minmax(0, 1fr);
 }
 #sheet[data-room='ideas'] .letter-paper > p { overflow-y: auto; }
-.schedule-card .slots {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-}
-.slot { min-height: 38px; }
 @media (max-width: 925px) {
   .hud-header nav #school-button { padding: 6px 9px; }
   #school-button span { display: none; }

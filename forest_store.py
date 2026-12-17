@@ -87,6 +87,10 @@ CREATE TABLE IF NOT EXISTS bookings (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), mentor TEXT NOT NULL,
  date TEXT NOT NULL, time TEXT NOT NULL, UNIQUE(mentor,date,time)
 );
+CREATE TABLE IF NOT EXISTS booking_notes (
+ booking_id TEXT PRIMARY KEY REFERENCES bookings(id) ON DELETE CASCADE,
+ summary TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS mentor_days (
  mentor TEXT NOT NULL, date TEXT NOT NULL, times TEXT NOT NULL,
  PRIMARY KEY(mentor,date)
@@ -273,11 +277,17 @@ def forest(db, uid):
     """, (uid,))
     for letter in letters:
         letter["read"] = bool(letter["read"])
-    # Other users only need availability for upcoming slots, never booking identities.
-    booking = rows("""SELECT mentor,date,time,owner=? AS mine FROM bookings
-                      WHERE owner=? OR date>=? ORDER BY rowid DESC""", (uid, uid, today().isoformat()))
+    # Only join the viewer's private notes. Others' upcoming bookings indicate occupancy.
+    booking = rows("""
+        SELECT b.mentor,b.date,b.time,b.owner=:viewer AS mine,n.summary
+        FROM bookings b
+        LEFT JOIN booking_notes n ON b.owner=:viewer AND n.booking_id=b.id
+        WHERE b.owner=:viewer OR b.date>=:today ORDER BY b.rowid DESC
+    """, {"viewer": uid, "today": today().isoformat()})
     for item in booking:
         item["mine"] = bool(item["mine"])
+        if item["summary"] is None:
+            del item["summary"]
     return {
         "stars": stars, "diary": diary, "meals": meals, "ideas": ideas, "letters": letters,
         "booking": booking, "availability": availability(db), "personal": personal_space(db, uid),
@@ -381,8 +391,14 @@ def mutate(db, uid, obj):
     elif action == "book":
         mentor, day = requested_day(obj)
         clock = field(obj, "time", 5)
+        summary = obj.get("summary", "")
+        if not isinstance(summary, str) or len(summary.strip()) > 120:
+            raise Problem("請用 120 字以內簡述想談的事，也可以留空。")
+        summary = summary.strip()
         if clock not in open_slots(db, mentor, day):
             raise Problem("這個時段未開放，請重新選擇。", 409)
         db.execute("INSERT INTO bookings VALUES(?,?,?,?,?)", (rid, uid, mentor, day, clock))
+        if summary:
+            db.execute("INSERT INTO booking_notes(booking_id,summary) VALUES(?,?)", (rid, summary))
     else:
         raise Problem("不支援這項操作。")

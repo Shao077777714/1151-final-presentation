@@ -302,8 +302,7 @@ panel.addEventListener('change', (e) => {
     diaryFilter = e.target.value;
     roomView.page = 0;
     roomView.diaryId = null;
-  } else if (e.target.id === 'visit-date') roomView.date = e.target.value;
-  else return;
+  } else return;
   const id = e.target.id;
   render();
   document.getElementById(id)?.focus({ preventScroll: true });

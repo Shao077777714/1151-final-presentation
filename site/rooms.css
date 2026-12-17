@@ -355,7 +355,6 @@
   rotate: -1deg;
 }
 .journal-stage,
-.tree-stage,
 .post-stage {
   display: grid;
   place-items: center;
@@ -481,120 +480,6 @@
   bottom: 7px;
   left: 0;
   right: 0;
-}
-.oracle-deck {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(16px, 4vw, 58px);
-  width: 100%;
-  height: 100%;
-}
-.oracle-card,
-.schedule-card {
-  color: #fff2d2;
-  border: 1px solid #e4c89a;
-  outline: 1px solid #b39a7377;
-  outline-offset: -6px;
-  border-radius: 8px;
-  background: radial-gradient(ellipse at 50% 22%, #5c486c, #30283c 75%);
-  box-shadow: 0 10px 26px #110d1b99;
-}
-.oracle-card {
-  width: min(170px, 40%);
-  height: clamp(145px, 25vh, 218px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  transform: rotate(-4deg);
-  transition: transform 0.18s;
-}
-.oracle-1 {
-  transform: rotate(4deg);
-  background: radial-gradient(ellipse at 50% 22%, #44566d, #222a40 75%);
-}
-.oracle-card:hover,
-.oracle-card:focus-visible {
-  transform: translateY(-4px) rotate(0);
-}
-.oracle-art {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 1px solid #d5b78a89;
-  border-radius: 50%;
-  outline: 1px dotted #d7c29288;
-  outline-offset: 5px;
-  margin: 8px 0 11px;
-  color: #ffdf9d;
-  font: 42px/1 Georgia;
-}
-.oracle-art i {
-  display: none;
-}
-.oracle-card strong {
-  font: 700 1.1rem var(--serif);
-  letter-spacing: 0.13em;
-}
-.oracle-card small {
-  font-size: 0.76rem;
-  color: #e7d7c3;
-}
-.schedule-card {
-  padding: 20px clamp(18px, 3vw, 34px);
-  width: min(380px, 96%);
-  max-height: 100%;
-  overflow: auto;
-  animation: turn-card 0.28s ease-out;
-}
-.schedule-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 9px;
-}
-.schedule-head strong {
-  font: 1.25rem var(--serif);
-}
-.schedule-card label {
-  font-size: 0.85rem;
-}
-.schedule-card .helper {
-  font-size: 0.82rem;
-  color: #e2d9db;
-}
-.slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
-}
-.slot {
-  flex: 1;
-  padding: 5px 8px;
-  background: #f0d8a8;
-  color: #393046;
-  border: 1px solid #fae4bc;
-  border-radius: 4px;
-  font: 600 0.88rem var(--mono);
-}
-.slot small {
-  display: block;
-  font-size: 0.65rem;
-}
-@keyframes turn-card {
-  from {
-    transform: perspective(700px) rotateY(-22deg);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
 }
 .post-stage {
   justify-items: start;
@@ -842,7 +727,6 @@
     font-size: 0.95rem;
   }
   .journal-stage,
-  .tree-stage,
   .post-stage {
     padding: 12px 11px 17px;
   }
@@ -876,17 +760,6 @@
   .letter-paper > p {
     font-size: 0.93rem;
   }
-  .oracle-deck {
-    gap: 15px;
-  }
-  .oracle-card {
-    width: 40%;
-  }
-  .oracle-art {
-    width: 46px;
-    height: 46px;
-    font-size: 36px;
-  }
   .post-stage {
     justify-items: center;
   }
@@ -912,19 +785,11 @@
     height: 215px;
     max-height: 100%;
   }
-  .oracle-card {
-    height: 145px;
-  }
-  .schedule-card {
-    padding: 10px 14px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .oracle-card,
   .star-sigil {
     transition: none !important;
   }
-  .schedule-card,
   .letter-paper {
     animation: none !important;
   }
