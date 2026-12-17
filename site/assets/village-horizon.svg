@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 0 610 158" preserveAspectRatio="none">
+  <!-- Follow the firs in the original 1536 x 1024 village and dissolve into the distant slope. -->
+  <defs>
+    <linearGradient id="air" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".42" stop-color="white"/>
+      <stop offset=".75" stop-color="white" stop-opacity=".82"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="edge"><feGaussianBlur stdDeviation="1.7"/></filter>
+  </defs>
+  <path filter="url(#edge)" fill="url(#air)" d="M195 -6H814V7L795 22L782 36L793 45L749 69L730 91L724 78L716 103L693 122L708 121L678 157L475 165L468 141L476 144L460 124L466 123L457 99L448 121L451 120L430 142L415 124L417 125L400 101L386 133L361 150L353 116L344 151L320 120L336 124L310 98L321 98L299 76L318 80L297 60L305 61L287 18L277 45L282 44L261 67L277 63L254 81L263 81L228 122L200 97Z"/>
+</svg>

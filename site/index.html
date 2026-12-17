@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1120" />
+    <title>星空｜校園陪伴森林</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd785' d='m16 1 4 10 11 4-11 5-4 11-4-11-11-5 11-4z'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="./assets/collection-devices.webp" as="image" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./rooms.css" />
+    <link rel="stylesheet" href="./star-dome.css" />
+    <link rel="stylesheet" href="./diary-book.css" />
+    <link rel="stylesheet" href="./appearance.css" />
+    <link rel="stylesheet" href="./wardrobe.css" />
+    <link rel="stylesheet" href="./collection.css" />
+    <link rel="stylesheet" href="./decor.css" />
+    <link rel="stylesheet" href="./campus.css" />
+    <link rel="stylesheet" href="./school-console.css" />
+    <link rel="stylesheet" href="./school-mail.css" />
+    <script src="./icons.js" defer></script>
+    <script src="./data.js" defer></script>
+    <script src="./account.js" defer></script>
+    <script src="./rooms.js" defer></script>
+    <script src="./star-dome.js" defer></script>
+    <script src="./diary-book.js" defer></script>
+    <script src="./collection-art.js" defer></script>
+    <script src="./wardrobe.js" defer></script>
+    <script src="./star-letters.js" defer></script>
+    <script src="./traveler.js" defer></script>
+    <script src="./skies.js" defer></script>
+    <script src="./effects.js" defer></script>
+    <script src="./campus.js" defer></script>
+    <script src="./school-console.js" defer></script>
+    <script src="./school-mail.js" defer></script>
+    <script src="./stations.js" defer></script>
+    <script src="./appearance.js" defer></script>
+    <script src="./app.js" defer></script>
+    <script src="./paths.js" defer></script>
+    <script src="./scene.js" defer></script>
+    <script src="./decor.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#map">直接選擇森林地標</a>
+    <main id="forest" aria-label="校園陪伴森林探索空間">
+      <div
+        id="stage"
+        tabindex="0"
+        aria-label="可移動的森林場景，用方向鍵或 WASD 走路，靠近地標按 E 互動"
+      >
+        <div id="world">
+          <div class="terrain"></div>
+          <div id="landmarks"></div>
+          <div id="destination" hidden aria-hidden="true"></div>
+          <div id="walker" aria-label="你操控的旅人">
+            <div class="foot-shadow"></div>
+            <canvas width="26" height="34"></canvas>
+          </div>
+          <div id="fireflies" aria-hidden="true"></div>
+          <div class="foreground" aria-hidden="true"></div>
+        </div>
+        <div class="vignette"></div>
+      </div>
+      <header class="hud-header">
+        <div class="brand">
+          <span class="emblem" aria-hidden="true">✧</span>
+          <div>
+            <small>STAR FOREST</small>
+            <h1>校園陪伴森林</h1>
+          </div>
+        </div>
+        <nav aria-label="森林工具">
+          <button id="school-button" data-action="school" type="button" hidden>
+            <i data-icon="campus"></i><span>校方後台</span>
+          </button>
+          <button
+            id="account-button"
+            type="button"
+            aria-label="旅人帳號與個人設定"
+          >
+            <i data-icon="person"></i><span id="account-label">旅人帳號</span>
+          </button>
+          <button id="mode" role="switch" aria-checked="true">
+            <span class="mode-light"></span><span id="mode-text">展示模式</span>
+          </button>
+          <a class="map-link" href="#map" aria-label="森林地圖"
+            ><i data-icon="map"></i><span>森林地圖</span><kbd>M</kbd></a
+          >
+          <a class="help-link" href="#guide" aria-label="操作說明">?</a>
+        </nav>
+      </header>
+      <button
+        id="wardrobe-button"
+        title="開啟裝扮商城"
+        class="wardrobe-entry"
+        type="button"
+        data-action="wardrobe"
+      >
+        <canvas class="detail-icon" width="92" height="92" data-detail="outfit" aria-hidden="true"></canvas>
+        <span class="purse"
+          ><canvas class="detail-icon" width="92" height="92" data-detail="coin" aria-hidden="true"></canvas><b id="hud-coins">0</b></span
+        >
+      </button>
+      <button id="play-effect" class="wardrobe-entry" type="button" aria-keyshortcuts="F" hidden>
+        <span>✦ 施放特效</span><kbd aria-hidden="true">F</kbd>
+      </button>
+      <aside class="location-hud" aria-label="目前位置">
+        <div class="eyebrow"><span class="line"></span> 目前位置</div>
+        <h2 id="location-name">星空空地</h2>
+        <p id="location-desc">走近望遠鏡，讀一顆心情星。</p>
+      </aside>
+      <div class="interact-wrap">
+        <button id="interact" hidden><kbd>E</kbd><span></span></button>
+      </div>
+      <nav id="touch-pad" aria-label="觸控方向鍵">
+        <button data-dir="up" aria-label="向上走">▲</button
+        ><button data-dir="left" aria-label="向左走">◀</button
+        ><button data-dir="down" aria-label="向下走">▼</button
+        ><button data-dir="right" aria-label="向右走">▶</button>
+      </nav>
+      <a id="mini-map" href="#map" aria-label="開啟森林地圖，查看地標及裝置">
+        <div class="mini-title">
+          <span><i data-icon="compass"></i> 區域地圖</span><span>N ⌃</span>
+        </div>
+        <div class="mini-image">
+          <div id="mini-marks"></div>
+          <span id="mini-player"></span>
+        </div>
+      </a>
+      <div class="controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動</span
+        ><span><kbd>E</kbd> 互動</span><span>點選地面前往</span>
+      </div>
+    </main>
+    <dialog id="sheet" aria-labelledby="sheet-title">
+      <div class="sheet-inner">
+        <a href="#home" class="return-link">‹　返回森林</a>
+        <section id="atlas" hidden>
+          <div class="eyebrow">FOREST MAP</div>
+          <h2 id="atlas-title">森林地圖</h2>
+          <p class="context">選擇地標，直接進入。</p>
+          <nav id="cards" aria-label="直接前往五個功能區"></nav>
+          <nav class="station-links" aria-label="廣場裝置">
+            <button type="button" data-action="wardrobe">裝扮商城</button>
+            <button type="button" data-action="wish">星願機</button>
+            <button type="button" data-action="board">校園布告欄</button>
+          </nav>
+          <button class="school-shortcut" data-action="school" hidden></button>
+        </section>
+        <section id="guide" hidden>
+          <div class="eyebrow">FIELD GUIDE</div>
+          <h2 id="guide-title">旅人手冊</h2>
+          <dl>
+            <dt>移動旅人</dt>
+            <dd>
+              用方向鍵或 WASD
+              往八個方向走。也可以點選地面，旅人會沿可行走的路線前往。手機可按住方向鍵移動。
+            </dd>
+            <dt>與景觀互動</dt>
+            <dd>
+              走近地標，按 E
+              或畫面上的互動按鈕。點選遠處的地標標記，可以請旅人走到入口。
+            </dd>
+            <dt>返回與快速前往</dt>
+            <dd>
+              按 Esc 返回森林，再從原地出發。按 M
+              或開啟區域地圖，可以直接選擇地標及互動裝置。
+            </dd>
+            <dt>校園布告欄與校方後台</dt>
+            <dd>到藍頂小屋前方的布告欄閱讀學校消息。從森林信箱投遞匿名提議、查看公開回覆，或切到「我的來信」收取老師的個別通知。校方可管理公告、回覆提議、寄信及調整師長約談時段。展示模式可試用後台，操作只影響本機的虛構資料。</dd>
+            <dt>為自己的森林換裝</dt>
+            <dd>
+              點開別人的心情星，寫下匿名回覆。每顆星首次回覆可得 5
+              枚金幣。廣場左邊的裝扮商城有 5、10、15 金幣三種價位。右邊的星願機可以免費揭曉一件收藏，確認收藏才會扣款。
+            </dd>
+            <dt>施放特效</dt>
+            <dd>套用特效後，按 F 或點森林左上方的「施放特效」。倒數 5 秒後就能再次施放。</dd>
+            <dt>移動裝飾</dt>
+            <dd>點森林裡的裝飾，或在商城選取使用中的裝飾，按「調整位置」。點選空地、拖曳或用方向鍵微調，再按「確認放置」。裝飾不能遮住地標或廣場裝置。</dd>
+          </dl>
+          <button id="reset-demo" class="secondary">重設展示資料</button>
+        </section>
+        <section
+          id="module"
+          hidden
+          tabindex="-1"
+          aria-labelledby="module-title"
+        ></section>
+        <div id="scope-intro" hidden>
+          <div class="instrument" aria-hidden="true">
+            <i class="tripod"></i><i class="barrel"><b></b></i>
+          </div>
+          <div class="scope-caption">望遠鏡對焦中…</div>
+          <button id="skip-scope" type="button">略過動畫</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="dialog">
+      <div class="dialog-inner">
+        <button class="close" type="button" aria-label="關閉視窗">×</button>
+        <div id="dialog-content"></div>
+      </div>
+    </dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <noscript>請開啟 JavaScript 以操控旅人和使用五個地標。</noscript>
+  </body>
+</html>

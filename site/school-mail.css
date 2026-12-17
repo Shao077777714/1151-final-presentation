@@ -1,0 +1,121 @@
+.teacher-mail.sc-columns {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.teacher-mail h3 {
+  font: 700 1.06rem/1.5 var(--serif);
+  color: var(--sc-light);
+  letter-spacing: .05em;
+}
+#school-mail-form, .teacher-review {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#teacher-recipient-help {
+  margin-top: -7px;
+}
+#school-mail-form input[readonly] {
+  background: #1c404a;
+  color: var(--sc-water);
+}
+.teacher-note {
+  color: #402e20;
+  background: linear-gradient(125deg, #fff6df, #edd8ae);
+  border: 1px solid #f3ce8a;
+  border-radius: 6px;
+  padding: 16px 18px;
+  box-shadow: inset 0 0 0 4px #faefd7, inset 0 0 0 5px #b8975e80;
+}
+.teacher-note div {
+  padding-bottom: 9px;
+  border-bottom: 1px solid #96622b66;
+  color: #745126;
+  font-weight: 600;
+}
+.teacher-note h4 {
+  margin: 13px 0 8px;
+  font: 700 1.15rem/1.5 var(--serif);
+}
+.teacher-note p, .teacher-history p {
+  white-space: pre-wrap;
+  line-height: 1.85;
+}
+.teacher-note p {
+  max-height: min(29dvh, 240px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #986f45 #ead3a8;
+}
+.teacher-sent h3, .teacher-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.teacher-sent h3 {
+  margin: 5px 0 10px;
+}
+.teacher-sent h3 span, .teacher-meta, .teacher-history bdi {
+  color: var(--sc-quiet);
+  font: .81rem/1.55 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.teacher-history {
+  max-height: min(455px, 58dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #9e885d #0e2030;
+}
+.teacher-history details {
+  border: 1px solid #58727a99;
+  border-radius: 7px;
+  background: #162f3b;
+}
+.teacher-history details + details {
+  margin-top: 8px;
+}
+.teacher-history summary {
+  padding: 12px 15px;
+  cursor: pointer;
+  list-style: none;
+}
+.teacher-history summary:focus-visible {
+  outline-offset: -3px;
+}
+.teacher-history summary strong {
+  display: block;
+  margin: 4px 0;
+}
+.teacher-history summary strong::before {
+  content: '▸';
+  margin-right: 7px;
+  color: var(--sc-light);
+}
+.teacher-history [open] summary strong::before {
+  content: '▾';
+}
+.teacher-history [open] {
+  border-color: #d7b885;
+}
+.teacher-history p:not(.sc-empty) {
+  margin: 0 15px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sc-rule);
+}
+.teacher-meta span {
+  color: var(--sc-light);
+}
+.teacher-meta .teacher-read {
+  color: var(--sc-water);
+}
+@media (max-width: 720px) {
+  .teacher-mail.sc-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .teacher-mail .sc-actions .gold {
+    flex: auto;
+  }
+  .teacher-history {
+    max-height: 48dvh;
+  }
+}
