@@ -178,22 +178,39 @@ class AccountsTest(unittest.TestCase):
         for item, response in zip(items, responses):
             self.assertEqual(item["id"] in state["owned"], response.status_code == 200)
 
-    def test_wish_collection_and_independent_equipment_slots(self):
+    def test_collection_tiers_and_independent_equipment_slots(self):
         collection = [item for item in CATALOG.values() if item.get("collection")]
         self.assertEqual(len(collection), 100)
         self.assertEqual(len({item["name"] for item in collection}), 100)
-        self.assertTrue(all(item["price"] == 5 for item in collection))
-        slots = {"background": "whale", "accessory": "bunny", "decor": "swing", "effect": "sparkler"}
+        slots = {"background": "whale", "accessory": "bunny", "decor": "tent", "effect": "sparkler"}
         for slot, item in slots.items():
-            star = self.add_star()
-            reply = {"action": "reply", "id": str(uuid4()), "starId": star, "text": "測試回信"}
-            self.assertEqual(self.post(self.birch, "forest", reply, self.b).status_code, 200)
-            response = self.post(self.birch, "forest", {"action": "equip", "item": item}, self.b)
+            self.assertEqual({x["price"] for x in collection if x["category"] == slot}, {5, 10, 15})
+            equip = {"action": "equip", "item": item, "price": 0}
+            for _ in range(CATALOG[item]["price"] // 5):
+                self.assertEqual(self.post(self.birch, "forest", equip, self.b).status_code, 409)
+                reply = {"action": "reply", "id": str(uuid4()), "starId": self.add_star(), "text": "測試回信"}
+                self.assertEqual(self.post(self.birch, "forest", reply, self.b).status_code, 200)
+            response = self.post(self.birch, "forest", equip, self.b)
+            self.assertEqual(response.status_code, 200)
             self.assertEqual(response.json["data"]["personal"]["equipped"][slot], item)
+            self.assertEqual(response.json["data"]["personal"]["coins"], 0)
         state = self.load(self.birch, self.b)["personal"]
         self.assertEqual(state["coins"], 0)
         self.assertEqual(state["equipped"], {**DEFAULT_ITEMS, **slots})
         self.assertEqual(self.load(self.alice, self.a)["personal"]["equipped"], DEFAULT_ITEMS)
+
+    def test_owned_items_keep_their_original_cost_after_a_price_change(self):
+        reply = {"action": "reply", "id": str(uuid4()), "starId": self.add_star(), "text": "測試回信"}
+        self.assertEqual(self.post(self.birch, "forest", reply, self.b).status_code, 200)
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("INSERT INTO wardrobe_purchases(owner,item,paid) VALUES(?,?,?)", (self.b, "whale", 5))
+            db.commit()
+        self.assertGreater(CATALOG["whale"]["price"], 5)
+        response = self.post(self.birch, "forest", {"action": "equip", "item": "whale"}, self.b)
+        self.assertEqual(response.status_code, 200)
+        personal = response.json["data"]["personal"]
+        self.assertEqual(personal["coins"], 0)
+        self.assertEqual(personal["equipped"]["background"], "whale")
 
     def test_previous_database_gets_new_tables_and_keeps_stars(self):
         star = self.add_star()

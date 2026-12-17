@@ -277,7 +277,7 @@ function render() {
     `裝扮商城，目前有 ${coins} 枚金幣`
   );
   $('#wardrobe-button').disabled = loading || readError;
-  applyForestAppearance(data.personal?.equipped);
+  applyForestAppearance(data.personal?.equipped, data.personal?.decorPositions);
   $('#reset-demo').hidden = !demoMode;
   $('#cards').innerHTML = places
     .map(

@@ -5,6 +5,7 @@ const wardrobeCategories = {
   decor: '裝飾',
   effect: '特效'
 };
+const wardrobeTiers = { 5: '入門', 10: '精選', 15: '典藏' };
 
 let wardrobeView;
 
@@ -36,11 +37,18 @@ function openWardrobe(initialItem) {
               .join('')}
           </div>
           <div class="collection-header">
+            <select class="wardrobe-price" aria-label="篩選商品價位">
+              <option value="">全部價位</option>
+              ${Object.entries(wardrobeTiers)
+                .map(([price, name]) => `<option value="${price}">${name} ${price} 金幣</option>`)
+                .join('')}
+            </select>
             <label><input type="checkbox" class="owned-only"> 只看收藏</label>
-            <span class="collection-count"></span>
+            <span class="collection-count">星願收藏 <span></span></span>
           </div>
           <div class="wardrobe-pieces" role="group" aria-label="選擇裝扮預覽"></div>
           <button class="wardrobe-apply gold" type="button"></button>
+          <button class="wardrobe-position gold" type="button" hidden>調整位置</button>
           <p class="wardrobe-feedback" role="status" aria-live="polite"></p>
           <div class="wardrobe-earn"><span>他人的每顆星，首次回覆得 <b>5 金幣</b></span><a href="#stars">前往星空 <span aria-hidden="true">↗</span></a></div>
         </section>
@@ -61,16 +69,19 @@ function openWardrobe(initialItem) {
     message: ''
   };
   wardrobeView = view;
-  node.querySelector('.owned-only').onchange = () => {
+  function filterPieces() {
     view.selected = null;
     view.message = '';
     refreshWardrobe();
-  };
+  }
+  node.querySelector('.owned-only').onchange = filterPieces;
+  node.querySelector('.wardrobe-price').onchange = filterPieces;
   if (!usingAccount() && !demoMode) {
     node.querySelector('.wardrobe-earn').innerHTML =
       '<span>登入後可回信賺金幣，展示模式也可試玩。</span>';
   }
   node.querySelector('.wardrobe-apply').onclick = () => saveWardrobeSelection(view);
+  node.querySelector('.wardrobe-position').onclick = () => openDecorEditor();
   node.querySelector('.wardrobe-replay').onclick = () =>
     playForestEffect(node.querySelector('.wardrobe-landscape'), view.selected);
   node.querySelector('.wardrobe-retry').onclick = async (event) => {
@@ -133,7 +144,7 @@ function wardrobePieceMarkup(item) {
   else if (item.category === 'decor' && item.id !== 'none')
     swatch = '<canvas width="76" height="68"></canvas>';
   else swatch = '<i class="wardrobe-empty-mark"></i>';
-  return `<button type="button" class="wardrobe-piece" data-piece="${id}" aria-pressed="false">
+  return `<button type="button" class="wardrobe-piece" data-piece="${id}" data-price="${item.price}" aria-pressed="false">
     <span class="wardrobe-swatch" aria-hidden="true">${swatch}</span>
     <span class="wardrobe-piece-label">${esc(item.name)}</span><small></small></button>`;
 }
@@ -155,13 +166,24 @@ function refreshWardrobe() {
 
   const { coins, equipped, owned } = data.personal;
   const ownedOnly = node.querySelector('.owned-only');
+  const price = node.querySelector('.wardrobe-price');
   ownedOnly.disabled = view.busy;
-  const pieces = catalog.filter(
+  price.disabled = view.busy;
+  const available = catalog.filter(
     (item) => item.category === category && (!ownedOnly.checked || owned.includes(item.id))
   );
+  const prices = new Set(available.map((item) => item.price));
+  for (const option of price.options) {
+    option.disabled = !!option.value && !prices.has(Number(option.value));
+  }
+  // A new category or owned-only view might have no pieces at the previous price.
+  if (!prices.has(Number(price.value))) price.value = '';
+  const pieces = available
+    .filter((item) => !price.value || item.price === Number(price.value))
+    .sort((a, b) => a.price - b.price);
   const collection = catalog.filter((item) => item.collection);
-  node.querySelector('.collection-count').textContent =
-    `星願收藏　${collection.filter((item) => owned.includes(item.id)).length} / ${collection.length}`;
+  node.querySelector('.collection-count span').textContent =
+    `${collection.filter((item) => owned.includes(item.id)).length} / ${collection.length}`;
   const selected = pieces.find((item) => item.id === (view.selected || equipped[category])) || pieces[0];
   if (!selected) return;
   view.selected = selected.id;
@@ -202,7 +224,7 @@ function refreshWardrobe() {
       ? '使用中'
       : owned.includes(piece.id)
         ? '已收藏'
-        : `${piece.price} 金幣`;
+        : `${wardrobeTiers[piece.price]} ${piece.price} 金幣`;
   }
   const applied = equipped[category] === selected.id;
   const collected = owned.includes(selected.id);
@@ -217,6 +239,10 @@ function refreshWardrobe() {
     : wardrobeCategories[category] + '預覽';
   node.querySelector('.wardrobe-piece-name').textContent = selected.name;
   const apply = node.querySelector('.wardrobe-apply');
+  const position = node.querySelector('.wardrobe-position');
+  position.hidden = !(applied && category === 'decor' && selected.id !== 'none');
+  position.disabled = view.busy;
+  apply.hidden = !position.hidden;
   apply.disabled = applied || missing > 0 || view.busy;
   if (view.busy) apply.textContent = '套用中…';
   else if (applied) apply.textContent = '已套用';

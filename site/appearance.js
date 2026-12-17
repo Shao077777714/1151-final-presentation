@@ -7,17 +7,23 @@ function paintForestDecor(canvas, decor) {
   illustrate(ctx, decor, 1, 1, 246, 246);
 }
 
-function createForestProps(decor) {
-  const props = document.createElement('div');
+function createForestProps(decor, interactive = false) {
+  const props = document.createElement(interactive ? 'button' : 'div');
   props.className = 'forest-props';
-  props.setAttribute('aria-hidden', 'true');
+  if (interactive) {
+    props.type = 'button';
+    props.title = '調整裝飾位置';
+    props.setAttribute('aria-label', props.title);
+    props.onclick = () => openDecorEditor();
+  } else props.setAttribute('aria-hidden', 'true');
   const canvas = document.createElement('canvas');
   paintForestDecor(canvas, decor);
   props.append(canvas);
   return props;
 }
 
-function applyForestAppearance(equipped = {}) {
+const defaultDecorPosition = { x: 896, y: 715 };
+function applyForestAppearance(equipped = {}, positions = {}) {
   const world = document.getElementById('world');
   const { background = 'midnight', outfit = 'traveler', decor = 'none' } = equipped;
   world.classList.add('forest-art');
@@ -29,12 +35,18 @@ function applyForestAppearance(equipped = {}) {
   const effect = equipped.effect || 'quiet';
   if (world.dataset.effect !== effect) world.querySelector('.forest-effect')?.remove();
   world.dataset.effect = effect;
-  document.getElementById('play-effect').hidden = effect === 'quiet';
+  refreshEffectButton(effect);
   const accessory = equipped.accessory || 'bare';
   if (world.dataset.decor !== decor) {
     world.querySelector('.forest-props')?.remove();
-    if (decor !== 'none') world.insertBefore(createForestProps(decor), document.getElementById('landmarks'));
+    if (decor !== 'none') world.insertBefore(createForestProps(decor, true), document.getElementById('landmarks'));
     world.dataset.decor = decor;
+  }
+  if (decor !== 'none') {
+    const props = world.querySelector('.forest-props');
+    const { x, y } = positions[decor] || defaultDecorPosition;
+    props.style.left = x + 'px';
+    props.style.top = y + 'px';
   }
   if (world.dataset.outfit !== outfit || world.dataset.accessory !== accessory) {
     world.dataset.outfit = outfit;

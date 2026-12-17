@@ -84,7 +84,7 @@
   background: #273e3f;
   color: #ffe1a7;
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) {
   --studio-pad: 20px;
   --studio-title: 36px;
   max-height: calc(100dvh - 24px);
@@ -100,14 +100,14 @@
   scrollbar-color: #a29170 #132433;
   scrollbar-width: thin;
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish'])::backdrop {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor'])::backdrop {
   background: #070c1db0;
   backdrop-filter: blur(4px);
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) .dialog-inner {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) .dialog-inner {
   padding: var(--studio-pad);
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) h2 {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) h2 {
   margin: 0 0 14px;
   display: flex;
   align-items: center;
@@ -119,13 +119,13 @@
   font: 700 1.48rem/1.2 var(--serif);
   text-shadow: 0 2px 6px #070e17;
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) h2::before {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) h2::before {
   content: '✧';
   font: 1.35em/1 Georgia, serif;
   color: #ffdc8b;
   text-shadow: 0 0 10px #ffc7626b;
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) .close {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) .close {
   top: var(--studio-pad);
   right: var(--studio-pad);
   width: var(--studio-title);
@@ -138,7 +138,7 @@
   border-radius: 50%;
   font-size: 23px;
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) .gold {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) .gold {
   min-height: 44px;
   padding-inline: 12px;
   background: linear-gradient(#ffebb3, #e4ac5f);
@@ -148,7 +148,7 @@
   border-radius: 7px;
   letter-spacing: .05em;
 }
-#dialog:is([data-room='wardrobe'], [data-room='wish']) .gold:disabled {
+#dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) .gold:disabled {
   opacity: 1;
   background: #1a3442;
   color: #c4d7de;
@@ -260,11 +260,6 @@
   flex: auto;
   white-space: nowrap;
 }
-#dialog[data-room='wish'] #discover:has(+ #wish-buy:not([hidden])) {
-  background: linear-gradient(#2c515f, #1c384f);
-  color: #ecffff;
-  border: 1px solid #789fae;
-}
 .wish-footer {
   flex-wrap: wrap;
   font-size: .82rem;
@@ -291,11 +286,11 @@
   }
 }
 @media (max-width: 740px), (max-height: 540px) {
-  #dialog:is([data-room='wardrobe'], [data-room='wish']) {
+  #dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) {
     --studio-pad: 12px;
     --studio-title: 30px;
   }
-  #dialog:is([data-room='wardrobe'], [data-room='wish']) h2 {
+  #dialog:is([data-room='wardrobe'], [data-room='wish'], [data-room='decor']) h2 {
     font-size: 1.14rem;
     margin-bottom: 10px;
     gap: 5px;

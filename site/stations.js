@@ -11,6 +11,18 @@ const stations = [
   { id: 'board', name: '校園布告欄', use: '閱讀學校公告', accent: '#f4d99d', station: true, open: openNoticeBoard }
 ];
 
+function stationArt(id) {
+  if (id === 'board') {
+    const board = new Image();
+    board.alt = '';
+    board.src = './assets/campus-board.webp';
+    return board;
+  }
+  const canvas = document.createElement('canvas');
+  paintStation(canvas, id);
+  return canvas;
+}
+
 function addStationObject(place, spot, approachStation) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -21,16 +33,7 @@ function addStationObject(place, spot, approachStation) {
   button.style.top = spot.base + 'px';
   button.style.height = spot.height + 'px';
   button.onclick = approachStation;
-  if (place.id === 'board') {
-    const board = new Image();
-    board.alt = '';
-    board.src = './assets/campus-board.webp';
-    button.append(board);
-  } else {
-    const canvas = document.createElement('canvas');
-    paintStation(canvas, place.id);
-    button.append(canvas);
-  }
+  button.append(stationArt(place.id));
   document.getElementById('landmarks').append(button);
   return button;
 }
@@ -74,9 +77,9 @@ function openWish() {
     }
   }
   function reveal() {
-    if (view.busy || loading) return;
+    if (view.item || view.busy || loading || readError) return;
     const remaining = view.items.filter(
-      (item) => !data.personal.owned.includes(item.id) && item !== view.item
+      (item) => !data.personal.owned.includes(item.id)
     );
     if (!remaining.length) return;
     view.item = remaining[Math.floor(Math.random() * remaining.length)];
@@ -124,8 +127,8 @@ function refreshWish() {
   node.querySelector('.wish-wealth b').textContent = coins;
   next.disabled = busy || loading || readError;
   next.onclick = view.reveal;
-  next.textContent = item ? '免費換一件' : '免費揭曉';
-  next.hidden = items.every((entry) => entry === item || owned.includes(entry.id));
+  next.textContent = '免費揭曉';
+  next.hidden = Boolean(item) || count === items.length;
   status.textContent =
     count === items.length ? '已集滿所有星願收藏。' : '探索 100 件森林收藏，先看效果再決定。';
   if (!item) return;
@@ -134,7 +137,7 @@ function refreshWish() {
   preview.hidden = false;
   renderForestPreview(preview, { ...equipped, [item.category]: item.id }, item.category);
   if (item.category === 'effect') playForestEffect(preview, item.id);
-  status.innerHTML = `<span class="wish-type">${wardrobeCategories[item.category]}</span><strong>${esc(item.name)}</strong>`;
+  status.innerHTML = `<span class="wish-type">${wardrobeCategories[item.category]}</span><strong>${esc(item.name)}</strong><span>${item.price} 金幣</span>`;
   if (view.message) {
     const note = document.createElement('small');
     note.textContent = view.message;
@@ -156,7 +159,3 @@ function refreshWish() {
       ? `還差 ${item.price - coins} 金幣`
       : `用 ${item.price} 金幣收藏並套用`;
 }
-document.getElementById('play-effect').onclick = () => {
-  const id = data.personal?.equipped.effect;
-  playForestEffect(document.getElementById('walker'), id);
-};

@@ -85,11 +85,23 @@
   transform: translate(-50%, -96%);
   filter: drop-shadow(0 4px 3px #1a162b80);
 }
-#world .forest-props canvas {
-  top: 867px;
-  left: 1100px;
+#world .forest-props {
+  inset: auto;
+  padding: 0;
+  pointer-events: auto;
+  transform: translate(-50%, -102px);
   width: 106px;
-  height: auto;
+  height: 106px;
+  border-radius: 18px;
+  cursor: grab;
+}
+#world .forest-props canvas {
+  inset: 0;
+  width: 100%;
+  transform: none;
+}
+#world .forest-props:is(:hover, :focus-visible) canvas {
+  filter: drop-shadow(0 0 6px #ffdf86);
 }
 .forest-preview {
   position: relative;
@@ -197,4 +209,35 @@
   width: auto;
   height: min(103cqh, 99cqw);
   transform: translate(-50%, -50%);
+}
+#play-effect {
+  min-width: 9.25em;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+#play-effect:disabled {
+  color: #d6efea;
+  border-color: #83c8c385;
+  opacity: 1;
+}
+#play-effect:disabled::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #65beba, #d6fff3);
+  transform: scaleX(var(--effect-charge));
+  transform-origin: left;
+}
+#play-effect:disabled kbd {
+  opacity: .6;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  #play-effect {
+    min-width: 7.5em;
+  }
+  #play-effect kbd {
+    display: none;
+  }
 }

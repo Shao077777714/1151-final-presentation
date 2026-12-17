@@ -10,9 +10,9 @@ SLOTS = ("10:00", "13:30", "15:00")
 REPLY_REWARD = 5
 DEFAULT_ITEMS = {"background": "midnight", "outfit": "traveler", "decor": "none",
                  "accessory": "bare", "effect": "quiet"}
-CATALOG = {item["id"]: item for item in json.loads(
-    (Path(__file__).resolve().parent / "site" / "wardrobe-catalog.json").read_text(encoding="utf-8")
-)}
+SITE = Path(__file__).resolve().parent / "site"
+CATALOG = {item["id"]: item for item in json.loads((SITE / "wardrobe-catalog.json").read_text(encoding="utf-8"))}
+DECOR_LAYOUT = json.loads((SITE / "decor-layout.json").read_text(encoding="utf-8"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS wardrobe_purchases (
 CREATE TABLE IF NOT EXISTS wardrobe_equipped (
  owner TEXT NOT NULL REFERENCES users(id), category TEXT NOT NULL, item TEXT NOT NULL,
  PRIMARY KEY(owner,category)
+);
+CREATE TABLE IF NOT EXISTS decor_positions (
+ owner TEXT NOT NULL, item TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL,
+ PRIMARY KEY(owner,item), FOREIGN KEY(owner,item) REFERENCES wardrobe_purchases(owner,item)
 );
 CREATE TABLE IF NOT EXISTS meals (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL,
@@ -168,7 +172,9 @@ def personal_space(db, uid):
     equipped = DEFAULT_ITEMS.copy()
     equipped.update(dict(db.execute(
         "SELECT category,item FROM wardrobe_equipped WHERE owner=?", (uid,))))
-    return {"coins": coin_balance(db, uid), "owned": owned, "equipped": equipped}
+    positions = {item: {"x": x, "y": y} for item, x, y in db.execute(
+        "SELECT item,x,y FROM decor_positions WHERE owner=?", (uid,))}
+    return {"coins": coin_balance(db, uid), "owned": owned, "equipped": equipped, "decorPositions": positions}
 
 
 def equip(db, uid, item_id):
@@ -186,6 +192,37 @@ def equip(db, uid, item_id):
         INSERT INTO wardrobe_equipped(owner,category,item) VALUES(?,?,?)
         ON CONFLICT(owner,category) DO UPDATE SET item=excluded.item
     """, (uid, category, item_id))
+
+
+def move_decor(db, uid, obj):
+    item = field(obj, "item", 64)
+    if item == DEFAULT_ITEMS["decor"] or not db.execute(
+        "SELECT 1 FROM wardrobe_equipped WHERE owner=? AND category='decor' AND item=?", (uid, item)
+    ).fetchone():
+        raise Problem("使用中的裝飾已變更，請重新選擇。", 409)
+    x, y = obj.get("x"), obj.get("y")
+    if type(x) is not int or type(y) is not int:
+        raise Problem("請選擇有效的裝飾位置。")
+
+    # Match inside() in paths.js. The anchor rests on the ground, but the entire
+    # sprite must clear each landmark, including its upper edge and sign.
+    ground = DECOR_LAYOUT["ground"]
+    inside = False
+    for i, (ax, ay) in enumerate(ground):
+        bx, by = ground[i - 1]
+        if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+            inside = not inside
+    if not inside:
+        raise Problem("請將裝飾放在森林空地上。")
+    size = DECOR_LAYOUT["size"]
+    top = y - DECOR_LAYOUT["anchor"]
+    for left, upper, right, lower in DECOR_LAYOUT["blocked"].values():
+        if x + size / 2 > left and x - size / 2 < right and top < lower and top + size > upper:
+            raise Problem("裝飾與地標重疊，請換個位置。")
+    db.execute("""
+        INSERT INTO decor_positions(owner,item,x,y) VALUES(?,?,?,?)
+        ON CONFLICT(owner,item) DO UPDATE SET x=excluded.x,y=excluded.y
+    """, (uid, item, x, y))
 
 
 def reply_to_star(db, uid, obj, reply_id):
@@ -285,6 +322,9 @@ def mutate(db, uid, obj):
     action = obj.get("action")
     if action == "equip":
         equip(db, uid, field(obj, "item", 64))
+        return
+    if action == "move-decor":
+        move_decor(db, uid, obj)
         return
     rid = identifier(obj)
     if action == "reply":

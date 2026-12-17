@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="./appearance.css" />
     <link rel="stylesheet" href="./wardrobe.css" />
     <link rel="stylesheet" href="./collection.css" />
+    <link rel="stylesheet" href="./decor.css" />
     <link rel="stylesheet" href="./campus.css" />
     <link rel="stylesheet" href="./school-console.css" />
     <link rel="stylesheet" href="./school-mail.css" />
@@ -40,6 +41,7 @@
     <script src="./app.js" defer></script>
     <script src="./paths.js" defer></script>
     <script src="./scene.js" defer></script>
+    <script src="./decor.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#map">直接選擇森林地標</a>
@@ -102,7 +104,9 @@
           ><canvas class="detail-icon" width="92" height="92" data-detail="coin" aria-hidden="true"></canvas><b id="hud-coins">0</b></span
         >
       </button>
-      <button id="play-effect" class="wardrobe-entry" type="button" hidden>✦ 施放特效</button>
+      <button id="play-effect" class="wardrobe-entry" type="button" aria-keyshortcuts="F" hidden>
+        <span>✦ 施放特效</span><kbd aria-hidden="true">F</kbd>
+      </button>
       <aside class="location-hud" aria-label="目前位置">
         <div class="eyebrow"><span class="line"></span> 目前位置</div>
         <h2 id="location-name">星空空地</h2>
@@ -170,8 +174,12 @@
             <dt>為自己的森林換裝</dt>
             <dd>
               點開別人的心情星，寫下匿名回覆。每顆星首次回覆可得 5
-              枚金幣。走近廣場左邊的裝扮商城挑選商品，或在右邊的星願機免費揭曉一件收藏。預覽後確認才會扣款。套用特效後，點森林左上方的「施放特效」可重複播放。
+              枚金幣。廣場左邊的裝扮商城有 5、10、15 金幣三種價位。右邊的星願機可以免費揭曉一件收藏，確認收藏才會扣款。
             </dd>
+            <dt>施放特效</dt>
+            <dd>套用特效後，按 F 或點森林左上方的「施放特效」。倒數 5 秒後就能再次施放。</dd>
+            <dt>移動裝飾</dt>
+            <dd>點森林裡的裝飾，或在商城選取使用中的裝飾，按「調整位置」。點選空地、拖曳或用方向鍵微調，再按「確認放置」。裝飾不能遮住地標或廣場裝置。</dd>
           </dl>
           <button id="reset-demo" class="secondary">重設展示資料</button>
         </section>

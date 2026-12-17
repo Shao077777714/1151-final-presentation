@@ -2,6 +2,7 @@
 const effectPathCache = new Map();
 function paintEffect(canvas, id, t) {
   const c = canvas.getContext('2d');
+  if (!c) return;
   const { sin, cos, PI, abs, min, max, sqrt } = Math,
     tau = PI * 2,
     clock = tau * t;
@@ -969,9 +970,16 @@ function paintEffect(canvas, id, t) {
   c.restore();
 }
 
+// Previews and the walking scene share a single animator. Replay clicks during
+// the same animation are ignored, and switching items cancels pending work.
+let activeEffect;
 function playForestEffect(container, id) {
-  container.querySelector('.forest-effect')?.remove();
-  if (!id || id === 'quiet') return;
+  if (!id || id === 'quiet' || document.hidden || !container.isConnected) return;
+  const dialog = container.closest('dialog');
+  if (dialog && !dialog.open) return;
+  if (activeEffect?.container === container && activeEffect.id === id && activeEffect.canvas.isConnected)
+    return;
+  activeEffect?.stop();
   const canvas = document.createElement('canvas');
   canvas.className = 'forest-effect';
   canvas.width = 640;
@@ -980,16 +988,67 @@ function playForestEffect(container, id) {
   container.append(canvas);
   const start = performance.now();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function draw(now) {
-    if (!canvas.isConnected) return;
-    const t = Math.max(0, (now - start) / 2800);
-    if (t >= 1) {
-      canvas.remove();
-      return;
-    }
-    paintEffect(canvas, id, still ? 0.55 : t);
-    if (still) setTimeout(() => canvas.remove(), 2600);
-    else requestAnimationFrame(draw);
+  let frame, timer;
+  function stop() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    dialog?.removeEventListener('close', stop);
+    canvas.remove();
+    activeEffect = null;
   }
-  requestAnimationFrame(draw);
+  function draw(now) {
+    const t = Math.max(0, (now - start) / 2800);
+    if (t >= 1 || !canvas.isConnected || (dialog ? !dialog.open : document.querySelector('dialog[open]')))
+      return stop();
+    paintEffect(canvas, id, still ? 0.55 : t);
+    if (still) timer = setTimeout(stop, 2600);
+    else frame = requestAnimationFrame(draw);
+  }
+  activeEffect = { container, id, canvas, stop };
+  dialog?.addEventListener('close', stop);
+  frame = requestAnimationFrame(draw);
 }
+
+const effectButton = document.getElementById('play-effect');
+const effectCooldownMs = 5000;
+let equippedEffect = 'quiet';
+let effectReadyAt = 0;
+let effectTimer;
+
+// Use one deadline for both controls, even after a render or outfit change.
+function refreshEffectButton(effect = equippedEffect) {
+  equippedEffect = effect;
+  effectButton.hidden = !effect || effect === 'quiet';
+  clearTimeout(effectTimer);
+  const remaining = Math.max(0, effectReadyAt - performance.now());
+  const seconds = Math.ceil(remaining / 1000);
+  effectButton.disabled = seconds > 0;
+  effectButton.querySelector('span').textContent = seconds ? `冷卻 ${seconds} 秒` : '✦ 施放特效';
+  effectButton.style.setProperty('--effect-charge', 1 - remaining / effectCooldownMs);
+  if (seconds && !effectButton.hidden && !document.hidden)
+    effectTimer = setTimeout(refreshEffectButton, Math.ceil(remaining % 1000 || 1000));
+}
+
+function castForestEffect() {
+  if (
+    effectButton.hidden || performance.now() < effectReadyAt || document.hidden ||
+    document.querySelector('dialog[open]')
+  ) return;
+  effectReadyAt = performance.now() + effectCooldownMs;
+  refreshEffectButton();
+  playForestEffect(document.getElementById('walker'), equippedEffect);
+}
+
+effectButton.addEventListener('click', castForestEffect);
+window.addEventListener('keydown', (event) => {
+  if (
+    event.key.toLowerCase() !== 'f' || event.repeat || event.isComposing ||
+    event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+    event.target.closest?.('input, textarea, select, [contenteditable]')
+  ) return;
+  castForestEffect();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) activeEffect?.stop();
+  refreshEffectButton();
+});

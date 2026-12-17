@@ -149,10 +149,20 @@
   gap: 7px;
 }
 .collection-header {
+  flex-wrap: wrap;
   padding-inline: 4px;
   color: #d5e4e2;
   font-size: .82rem;
   font-variant-numeric: tabular-nums;
+}
+.wardrobe-price {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 26px 4px 8px;
+  background-position: right 7px center;
+  background-color: #102430;
+  color: #ffe1a7;
+  border-color: #d6b57c77;
 }
 .collection-header label {
   min-height: 28px;
@@ -189,6 +199,12 @@
 }
 .collection-count {
   color: #eed2a0;
+  text-align: center;
+  line-height: 1.25;
+}
+.collection-count span {
+  display: block;
+  font-weight: 700;
 }
 .wardrobe-pieces {
   position: relative;
@@ -296,6 +312,12 @@
   font-size: .77rem;
   font-variant-numeric: tabular-nums;
 }
+.wardrobe-piece[data-price='10'] small {
+  color: #aadfff;
+}
+.wardrobe-piece[data-price='15'] small {
+  color: #ebc5ff;
+}
 .wardrobe-piece.collected small {
   color: #a2edcf;
 }
@@ -386,6 +408,14 @@
   }
   .wardrobe-piece-label {
     font-size: .76rem;
+  }
+  .collection-header {
+    gap: 4px;
+    padding-inline: 0;
+  }
+  .collection-header,
+  .wardrobe-piece small {
+    font-size: .73rem;
   }
 }
 @media (max-height: 660px) and (max-width: 629px) {
