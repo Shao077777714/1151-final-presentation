@@ -277,6 +277,9 @@ panel.addEventListener('change', (e) => {
   render();
   document.getElementById(id)?.focus({ preventScroll: true });
 });
+function openLinkedActivities() {
+  if (location.hash === '#chirpy' && !loading && !modal.open) openNoticeBoard('chirpy');
+}
 function route(focus = true) {
   clearTimeout(noticeTimer);
   $('#notice').textContent = '';
@@ -308,6 +311,7 @@ function route(focus = true) {
   }
   window.dispatchEvent(new CustomEvent('forestroute', { detail: hash }));
   if (place && entering && usingAccount()) reloadData().then(render);
+  openLinkedActivities();
 }
 sheet.addEventListener('cancel', (event) => {
   event.preventDefault();
@@ -449,4 +453,4 @@ updates?.addEventListener('message', async (e) => {
   }
 });
 route(false);
-connectAccounts();
+connectAccounts().then(openLinkedActivities);

@@ -120,15 +120,22 @@ function syncCampusControls() {
   }
 }
 
-function openNoticeBoard() {
+function openNoticeBoard(source = 'school') {
   const demo = demoMode;
   openDialog('校園布告欄', `
     <section class="notice-board">
-      <header><span>${demo ? '虛構展示' : '校方發布'}　·　校園最新消息</span>
-        ${canManageSchool() ? '<button type="button" class="board-publish">管理公告 ›</button>' : ''}
-      </header>
-      <div class="board-pages"></div>
-    </section>`);
+      <div class="board-sources" role="group" aria-label="消息來源">
+        <button type="button" data-source="school" aria-pressed="true">校方公告</button>
+        <button type="button" data-source="chirpy" aria-pressed="false">師大活動</button>
+      </div>
+      <section class="board-school">
+        <header><span>${demo ? '虛構展示' : '校方發布'}　·　校園最新消息</span>
+          ${canManageSchool() ? '<button type="button" class="board-publish">管理公告 ›</button>' : ''}
+        </header>
+        <div class="board-pages"></div>
+      </section>
+      <section class="board-chirpy" aria-label="臺師大校園活動廣場" hidden></section>
+    </section>`, source === 'chirpy' ? '[data-source="chirpy"]' : '[data-source="school"]');
   modal.dataset.room = 'board';
   modal.scrollTop = 0;
   const root = modal.querySelector('.notice-board');
@@ -172,7 +179,30 @@ function openNoticeBoard() {
     const button = event.target.closest('[data-notice]');
     if (button) readNotice(Number(button.dataset.notice));
   };
-  void loadBoard();
+  const school = root.querySelector('.board-school');
+  const chirpy = root.querySelector('.board-chirpy');
+  const switches = root.querySelectorAll('[data-source]');
+  let activityView;
+  function switchSource(next) {
+    const external = next === 'chirpy';
+    school.hidden = external;
+    chirpy.hidden = !external;
+    for (const tab of switches)
+      tab.setAttribute('aria-pressed', String(tab.dataset.source === next));
+    if (external) {
+      activityView ??= mountChirpy(chirpy);
+      activityView.show();
+    } else if (!pages.hasChildNodes()) {
+      void loadBoard();
+    }
+    modal.scrollTop = 0;
+  }
+  for (const tab of switches) tab.onclick = () => switchSource(tab.dataset.source);
+  switchSource(source === 'chirpy' ? 'chirpy' : 'school');
+  modal.addEventListener('close', () => {
+    activityView?.dispose();
+    if (location.hash === '#chirpy' && !modal.open) history.replaceState(null, '', '#home');
+  }, { once: true });
 }
 
 function studentMail() {

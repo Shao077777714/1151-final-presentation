@@ -12,6 +12,7 @@ from uuid import uuid4
 from flask import Flask, g, jsonify, request, send_from_directory
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from chirpy import Chirpy
 from forest_store import (
     MOODS,
     SCHEMA,
@@ -46,6 +47,7 @@ def create_app(database=None):
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
     path = initialize_database(database)
+    chirpy = Chirpy()
 
     def db():
         if "db" not in g:
@@ -216,6 +218,10 @@ def create_app(database=None):
     @app.get("/api/notices")
     def campus_notices():
         return jsonify(notices=notices(db()))
+
+    @app.get("/api/chirpy")
+    def campus_events():
+        return jsonify(chirpy.get(request.args.get("feed", "latest")))
 
     @app.route("/api/school", methods=["GET", "POST"])
     def school():

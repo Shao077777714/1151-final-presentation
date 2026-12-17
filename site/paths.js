@@ -13,7 +13,7 @@ const landmarks = {
   board: {
     x: 1174, y: 690, label: [1206, 531], symbol: '▤',
     base: 656, height: 118, radius: 54,
-    description: '查看校務、課程、活動與校園服務消息。'
+    description: '閱讀校方公告與臺師大校園活動廣場的消息。'
   },
   stars: {
     x: 776,
