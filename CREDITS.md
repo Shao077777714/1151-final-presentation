@@ -1,5 +1,9 @@
 # 星空森林素材
 
+## 占卜樹屋
+
+`site/assets/treehouse-actors.png` 由內建 OpenAI ImageGen 為本專案生成。透明圖集的三列分別為星圖占卜師、月語占卜師與綠披風旅人，每列包括入座、舉手和揮手三個姿勢。`site/treehouse.css` 將角色對齊原有 `room-booking.webp` 的座椅，依序播放道別動作，並以光暈和微光呈現水晶球。
+
 ## 校園布告欄
 
 `site/assets/campus-board.webp` 由內建 OpenAI ImageGen 生成，保留透明背景，供村莊互動裝置及公告視窗共用。生成提示詞如下。
@@ -17,7 +21,7 @@
 - `site/traveler.js` 中的四向提燈旅人及步行動作、`site/icons.js` 中的地標與操作圖示為本專案繪製。
 - 像素角色搭配立體場景的美術方向參考 Square Enix 的 [《歧路旅人》HD-2D 介紹](https://www.jp.square-enix.com/octopathtraveler/about/)。
 - 網站使用裝置可用的字型。頁面所需的圖片和程式皆隨專案提供。
-- 五個地標視窗的背景由內建 OpenAI ImageGen 生成，檔案位於 `site/assets/room-*.webp`。五幅場景分別是藍紫銀河、暖光餐桌、植栽書桌、月夜樹屋和紅色郵筒。望遠鏡動畫、心情星、翻頁書本、邀約卡和封蠟信封由本專案的程式繪製，可直接互動。
+- 五個地標視窗的背景由內建 OpenAI ImageGen 生成，檔案位於 `site/assets/room-*.webp`。五幅場景分別是藍紫銀河、暖光餐桌、植栽書桌、月夜樹屋和紅色郵筒。心情星、翻頁書本、約談日曆和封蠟信封由本專案的程式繪製，可直接互動。
 
 ## 廣場與裝扮素材的生成提示詞摘要
 
