@@ -10,7 +10,6 @@ const roomMeta = {
     en: 'STELLAR OBSERVATORY',
     instruction: '拖曳星空，尋找一顆讓你停下來的星。'
   },
-  meals: { en: 'WOODLAND TAVERN', instruction: '選一張桌牌，看看誰在等飯友。' },
   diary: { en: 'THE BOOK COTTAGE', instruction: '輕點書頁下角，翻閱留在這裡的日常。' },
   ideas: {
     en: 'FOREST POST OFFICE',
@@ -20,6 +19,7 @@ const roomMeta = {
 function resetRoomView() {
   StarDome.reset();
   Treehouse.reset();
+  MealHall.reset();
   Object.assign(roomView, {
     page: 0,
     openLetter: false,
@@ -52,30 +52,6 @@ function emptyProp(text) {
 }
 function starRoom() {
   return StarDome.markup(data.stars);
-}
-function mealRoom() {
-  const { slice, count } = pageOf(data.meals, 2);
-  const tables = slice
-    .map((m, i) => {
-      const left = m.capacity - m.others - Number(m.joined);
-      return roomButton(
-        'table',
-        `<span class="table-pin">♨</span><strong>${esc(m.title)}</strong><small>${m.joined ? '已入座' : left ? `空位 ${left} / ${m.capacity}` : '已滿座'}</small>`,
-        m.id,
-        'table-sign table-' + i
-      );
-    })
-    .join('');
-  return `<div class="dining-floor play-area">${tables || emptyProp('還沒有飯局。開一桌，為飯友留個座位。')}</div>${roomFoot(`♨　${data.meals.length} 桌飯局`, pageControls(count, '區餐桌') + btn('＋　建立飯局', 'new-meal', '', 'gold'))}`;
-}
-function showTable(id) {
-  const m = data.meals.find((x) => x.id === id);
-  if (!m) return;
-  const left = m.capacity - m.others - Number(m.joined);
-  openDialog(
-    esc(m.title),
-    `<div class="ticket"><span class="ticket-type">${esc(m.kind)}</span><p>${mealText(m)}</p><div class="seat-count"><strong>${left}</strong> 個空位 ／ 共 ${m.capacity} 位</div><p class="helper">請在校園公共場所會合。</p>${btn(m.joined ? '退出飯局' : left ? '加入飯局' : '已額滿', m.joined ? 'leave' : 'join', m.id, 'gold', left === 0 && !m.joined)}</div>`
-  );
 }
 function diaryRoom() {
   const pages = data.diary
@@ -131,6 +107,13 @@ function mailRoom() {
 function renderRoom(place) {
   DiaryBook.stop();
   StarDome.unmount();
+  if (place.id === 'meals') {
+    if (!loading && !readError) return MealHall.mount(panel);
+    MealHall.reset();
+    panel.innerHTML = '<h2 id="module-title" class="room-heading">森林餐酒館</h2>' +
+      emptyProp(loading ? '正在讀取飯局…' : '暫時無法讀取飯局。' + roomButton('retry', '重新載入', '', 'text-button'));
+    return;
+  }
   if (place.id === 'booking') {
     if (!loading && !readError) return Treehouse.mount(panel);
     panel.innerHTML = '<h2 id="module-title" class="room-heading">占卜樹屋</h2>' +
@@ -139,7 +122,6 @@ function renderRoom(place) {
   }
   const painters = {
     stars: starRoom,
-    meals: mealRoom,
     diary: diaryRoom,
     ideas: mailRoom
   };
@@ -160,6 +142,7 @@ function renderRoom(place) {
   if (place.id === 'stars' && !loading && !readError) StarDome.mount(panel, data.stars);
 }
 function handleRoomAction(action, id) {
+  if (selected === 'meals') return MealHall.action(action, id);
   if (selected === 'booking') return Treehouse.action(action, id);
   const turningDiary = selected === 'diary' && ['previous', 'next'].includes(action);
   if (turningDiary && DiaryBook.busy()) return;
@@ -179,9 +162,6 @@ function handleRoomAction(action, id) {
       roomView.diaryId = null;
       roomView.openLetter = false;
       break;
-    case 'table':
-      showTable(id);
-      return;
     case 'unseal':
       roomView.openLetter = id;
       break;

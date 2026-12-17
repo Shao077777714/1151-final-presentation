@@ -54,6 +54,13 @@ CREATE TABLE IF NOT EXISTS meals (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL,
  kind TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL, place TEXT NOT NULL, capacity INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS meal_hosts (
+ number INTEGER PRIMARY KEY, owner TEXT UNIQUE NOT NULL REFERENCES users(id)
+);
+INSERT OR IGNORE INTO meal_hosts(owner) SELECT owner FROM meals GROUP BY owner ORDER BY MIN(rowid);
+CREATE TABLE IF NOT EXISTS meal_descriptions (
+ meal_id TEXT PRIMARY KEY REFERENCES meals(id) ON DELETE CASCADE, description TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS seats (
  meal_id TEXT NOT NULL REFERENCES meals(id), user_id TEXT NOT NULL REFERENCES users(id),
  PRIMARY KEY(meal_id,user_id)
@@ -264,10 +271,14 @@ def forest(db, uid):
     diary = rows("SELECT id,date,mood,text,revision FROM diary WHERE owner=? ORDER BY rowid DESC", (uid,))
     meals = rows("""
         SELECT m.id,m.title,m.kind,m.date,m.time,m.place AS "where",m.capacity,
-        COUNT(s.user_id) AS occupied, COUNT(CASE WHEN s.user_id=? THEN 1 END) AS joined
-        FROM meals m LEFT JOIN seats s ON s.meal_id=m.id GROUP BY m.id ORDER BY m.rowid DESC
-    """, (uid,))
+        printf('旅人 %03d',h.number) AS host,m.owner=:viewer AS mine,COALESCE(d.description,'') AS description,
+        COUNT(s.user_id) AS occupied, COUNT(CASE WHEN s.user_id=:viewer THEN 1 END) AS joined
+        FROM meals m JOIN meal_hosts h ON h.owner=m.owner
+        LEFT JOIN meal_descriptions d ON d.meal_id=m.id
+        LEFT JOIN seats s ON s.meal_id=m.id GROUP BY m.id ORDER BY m.rowid DESC
+    """, {"viewer": uid})
     for meal in meals:
+        meal["mine"] = bool(meal["mine"])
         meal["others"] = meal.pop("occupied") - meal["joined"]
         meal["joined"] = bool(meal["joined"])
     ideas = anonymous_ideas(db, uid)
@@ -365,6 +376,10 @@ def mutate(db, uid, obj):
         capacity = obj.get("capacity")
         if type(capacity) is not int or not 2 <= capacity <= 20:
             raise Problem("請選擇 2 至 20 個座位。")
+        description = obj.get("description", "")
+        if not isinstance(description, str) or len(description.strip()) > 160:
+            raise Problem("飯局簡介限 160 字以內，也可以留空。")
+        description = description.strip()
         when = iso_day(obj)
         clock = field(obj, "time", 5)
         try:
@@ -375,6 +390,10 @@ def mutate(db, uid, obj):
             raise Problem("請選擇今天或之後的用餐日期。")
         db.execute("INSERT INTO meals VALUES(?,?,?,?,?,?,?,?)", (rid, uid, field(obj, "title", 40),
                    choice(obj.get("kind"), ("臨時飯局", "固定午餐桌")), when, clock, field(obj, "where", 60), capacity))
+        # A stable, meal-only alias separate from account identifiers and seat membership.
+        db.execute("INSERT OR IGNORE INTO meal_hosts(owner) VALUES(?)", (uid,))
+        if description:
+            db.execute("INSERT INTO meal_descriptions(meal_id,description) VALUES(?,?)", (rid, description))
         db.execute("INSERT INTO seats VALUES(?,?)", (rid, uid))
     elif action == "join":
         available = db.execute("""SELECT capacity-(SELECT COUNT(*) FROM seats WHERE meal_id=?) AS free

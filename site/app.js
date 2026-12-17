@@ -122,36 +122,6 @@ function newStar() {
     () => StarDome.launch(starId)
   );
 }
-function mealForm() {
-  const mealId = crypto.randomUUID();
-  form(
-    '建立飯局',
-    '請選擇校園公共場所，先確認時間、地點與名額。',
-    `<label>飯局名稱<input name="title" maxlength="40" required></label><label>飯局類型<select name="kind">${options(['臨時飯局', '固定午餐桌'])}</select></label><div class="pair"><label>首次用餐日期<input type="date" name="date" min="${day()}" value="${day(1)}" required></label><label>用餐時間<input type="time" name="time" value="12:00" required></label></div><label>集合地點<input name="where" maxlength="60" required></label><label>人數上限（含自己）<input type="number" name="capacity" min="2" max="20" value="4" required></label>`,
-    '建立飯局',
-    (s, v) => {
-      const capacity = Number(v.get('capacity'));
-      if (!Number.isInteger(capacity) || capacity < 2 || capacity > 20)
-        throw new FormIssue('請選擇 2 至 20 人。');
-      s.meals.unshift({
-        id: mealId,
-        title: content(v, 'title', 40),
-        where: content(v, 'where', 60),
-        kind: v.get('kind'),
-        date: v.get('date'),
-        time: v.get('time'),
-        capacity,
-        others: 0,
-        joined: true
-      });
-      return { action: 'meal', ...s.meals[0] };
-    },
-    '飯局已建立，已保留你的座位。',
-    () => {
-      roomView.page = 0;
-    }
-  );
-}
 function mealText(m) {
   return `${esc(m.date)} ${esc(m.time)}${m.kind === '固定午餐桌' ? ' 起，每週同日' : ''} · ${esc(m.where)}`;
 }
@@ -341,6 +311,7 @@ function route(focus = true) {
 }
 sheet.addEventListener('cancel', (event) => {
   event.preventDefault();
+  if (selected === 'meals' && MealHall.closeDetail()) return;
   location.hash = 'home';
 });
 window.addEventListener('hashchange', () => route());

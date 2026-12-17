@@ -1,5 +1,9 @@
 # 星空森林素材
 
+## 森林餐酒館
+
+使用內建 OpenAI ImageGen 參照專案原有的 `room-meals.webp` 製作 `site/assets/meal-hall.png`，保留壁爐、木地板和暖色燈光。另生成兩張透明圖集，`meal-tables.png` 收錄麵包濃湯、麵食、便當和空桌，`meal-guests.png` 收錄四位飯友的正背面與空椅。場景依實際入座數排列圖集角色。走動的旅人沿用網站既有的角色繪製與服裝系統。
+
 ## 占卜樹屋
 
 `site/assets/treehouse-actors.png` 由內建 OpenAI ImageGen 為本專案生成。透明圖集的三列分別為星圖占卜師、月語占卜師與綠披風旅人，每列包括入座、舉手和揮手三個姿勢。`site/treehouse.css` 將角色對齊原有 `room-booking.webp` 的座椅，依序播放道別動作，並以光暈和微光呈現水晶球。

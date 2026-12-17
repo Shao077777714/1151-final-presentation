@@ -78,6 +78,17 @@ function initialPersonal() {
     equipped: { background: 'midnight', outfit: 'traveler', decor: 'none', accessory: 'bare', effect: 'quiet' }
   };
 }
+// Keep existing demonstration seats and give older local records the new details.
+const demoMeals = {
+  table1: {
+    host: '旅人 015',
+    description: '一起在窗邊吃午餐吧。帶自己的便當就好，想聊聊最近看的書，或是安靜吃飯都歡迎。'
+  },
+  table2: {
+    host: '旅人 042',
+    description: '每週找一天一起吃麵，輪流推薦喜歡的口味。下課後在麵食區的招牌旁集合！'
+  }
+};
 function seed(demo) {
   const empty = {
     stars: [],
@@ -122,6 +133,7 @@ function seed(demo) {
     meals: [
       {
         id: 'table1',
+        ...demoMeals.table1,
         title: '窗邊的午餐桌',
         kind: '臨時飯局',
         date: day(1),
@@ -133,6 +145,7 @@ function seed(demo) {
       },
       {
         id: 'table2',
+        ...demoMeals.table2,
         title: '每週一起吃麵',
         kind: '固定午餐桌',
         date: day(2),
@@ -224,6 +237,12 @@ async function transact(mode, change) {
         for (const [category, id] of Object.entries(initialPersonal().equipped)) {
           result.personal.equipped[category] ??= id;
           if (!result.personal.owned.includes(id)) result.personal.owned.push(id);
+        }
+        for (const meal of result.meals) {
+          const sample = mode && demoMeals[meal.id];
+          meal.mine ??= !sample;
+          meal.host ??= sample?.host ?? '我';
+          meal.description ??= sample?.description ?? '';
         }
         for (const star of result.stars) {
           // In the old demo only these three seeded stars came from other travellers.
