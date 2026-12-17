@@ -1,6 +1,6 @@
 /* Cloth cover, layered paper edges and a real centre hinge. */
 #sheet[data-room='diary'] .journal-stage {
-  perspective: 1500px;
+  perspective: 1800px;
   padding: 22px 36px 42px;
   position: relative;
 }
@@ -10,9 +10,18 @@
   max-height: 345px;
   border: 0;
   border-radius: 9px 14px 14px 9px;
-  transform: rotateX(9deg) rotateZ(-0.7deg);
+  transform: rotateX(28deg) rotateZ(-0.7deg);
+  transition: transform 650ms cubic-bezier(.22, .7, .2, 1), box-shadow 650ms ease;
   transform-style: preserve-3d;
   box-shadow: 0 28px 22px -10px #100d0ddd, 0 10px 24px #100d0d80;
+}
+#sheet[data-room='diary'] .open-book.is-reading {
+  transform: rotateX(13deg) rotateZ(-0.35deg);
+  box-shadow: 0 18px 22px -10px #100d0dcc, 0 8px 20px #100d0d70;
+}
+#sheet[data-room='diary'] .open-book.is-turning {
+  transform: rotateX(32deg) rotateZ(-0.7deg);
+  transition-duration: 220ms;
 }
 .open-book::before {
   content: '';
@@ -107,24 +116,26 @@
 .book-turn-stationary { z-index: 3; }
 .stationary-left { left: 0; }
 .stationary-right { right: 0; }
-.book-turn-leaf { z-index: 4; transform-style: preserve-3d; }
-.turn-next { left: 50%; transform-origin: left center; }
-.turn-previous { left: 0; transform-origin: right center; }
+.book-turn-leaf { z-index: 4; left: 50%; width: 0; transform-style: preserve-3d; }
+.book-paper-strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.book-paper-shadow { position: absolute; z-index: 2; left: 50%; top: 0; height: 100%; pointer-events: none; background: #3b291d; opacity: 0; }
 .book-turn-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  transform: translateZ(0.5px);
+  overflow: hidden;
+  transform: translateZ(0.3px);
 }
+.book-turn-face > * { position: absolute !important; top: 0; }
 .book-turn-face::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #5b432828, transparent 26%, #fff9de0a 70%, #5b432818);
+  background: rgba(69, 48, 28, var(--paper-shade, .02));
   pointer-events: none;
 }
-.turn-back { transform: rotateY(180deg) translateZ(0.5px); }
+.turn-back { transform: rotateY(180deg) translateZ(0.3px); }
 .book-turn-face > *, .book-turn-stationary > * { width: 100%; height: 100%; }
 .open-book.is-turning .book-corner { visibility: hidden; }
 .book-turn-status {
@@ -135,7 +146,9 @@
 }
 @media (max-width: 650px) {
   #sheet[data-room='diary'] .journal-stage { padding: 20px 20px 32px; }
-  #sheet[data-room='diary'] .open-book { width: 100%; transform: rotateX(7deg); }
+  #sheet[data-room='diary'] .open-book { width: 100%; transform: rotateX(23deg); }
+  #sheet[data-room='diary'] .open-book.is-reading { transform: rotateX(10deg); }
+  #sheet[data-room='diary'] .open-book.is-turning { transform: rotateX(28deg); }
   #sheet[data-room='diary'] .book-left,
   #sheet[data-room='diary'] .book-right { padding: 14px 12px 38px; }
   #sheet[data-room='diary'] .book-ribbon { left: 7px; width: 10px; height: 23%; }
@@ -146,6 +159,8 @@
   #sheet[data-room='diary'] .blank-page-write { font-size: 0.74rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #sheet[data-room='diary'] .open-book { transform: none; }
+  #sheet[data-room='diary'] .open-book,
+  #sheet[data-room='diary'] .open-book.is-turning,
+  #sheet[data-room='diary'] .open-book.is-reading { transform: none; transition: none; }
   .book-corner { transition: none; }
 }
