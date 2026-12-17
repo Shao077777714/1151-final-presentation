@@ -297,24 +297,6 @@ function render() {
   refreshWish();
 }
 const sheet = $('#sheet');
-let scopeTimer;
-function stopScopeIntro(restoreFocus = true) {
-  clearTimeout(scopeTimer);
-  const intro = $('#scope-intro');
-  if (intro.hidden) return;
-  const hadFocus = intro.contains(document.activeElement);
-  intro.hidden = true;
-  panel.inert = false;
-  if (restoreFocus && hadFocus)
-    (panel.querySelector('.mood-star') || panel).focus({ preventScroll: true });
-}
-function startScopeIntro() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  $('#scope-intro').hidden = false;
-  panel.inert = true;
-  scopeTimer = setTimeout(() => stopScopeIntro(), 1900);
-}
-$('#skip-scope').onclick = () => stopScopeIntro();
 panel.addEventListener('change', (e) => {
   if (e.target.id === 'diary-date') {
     diaryFilter = e.target.value;
@@ -336,7 +318,6 @@ function route(focus = true) {
   const showSheet = Boolean(place || map || guide);
   if (modal.open) modal.close();
   const entering = sheet.dataset.room !== place?.id;
-  stopScopeIntro(false);
   if (entering) resetRoomView();
   sheet.dataset.room = place?.id || '';
   selected = place?.id || 'stars';
@@ -351,12 +332,7 @@ function route(focus = true) {
     );
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
-    if (entering && place?.id === 'stars') startScopeIntro();
-    if (focus)
-      ($('#scope-intro').hidden
-        ? sheet.querySelector('.return-link')
-        : $('#skip-scope')
-      ).focus({ preventScroll: true });
+    if (focus) sheet.querySelector('.return-link').focus({ preventScroll: true });
   } else {
     if (sheet.open) sheet.close();
     if (focus) $('#stage').focus({ preventScroll: true });

@@ -140,7 +140,7 @@ const StarDome = (() => {
     }
     function loop(time) {
       raf = 0;
-      if (document.hidden || modal.open || !document.getElementById('scope-intro').hidden || flight) return;
+      if (document.hidden || modal.open || flight) return;
       if (time - last > 60) { draw(time); last = time; }
       if (!reduced()) raf = requestAnimationFrame(loop);
     }
@@ -205,10 +205,9 @@ const StarDome = (() => {
       cancelAnimationFrame(raf); raf = 0;
       if (!document.hidden) wake();
     });
-    // Resume after the telescope or a letter closes, without polling hidden tabs.
+    // Resume after a letter closes, without polling hidden tabs.
     const observer = new MutationObserver(wake);
     observer.observe(modal, { attributes: true, attributeFilter: ['open'] });
-    observer.observe(document.getElementById('scope-intro'), { attributes: true, attributeFilter: ['hidden'] });
     const resize = new ResizeObserver(() => {
       w = field.clientWidth; h = field.clientHeight;
       surface.resize(w, h); wake();

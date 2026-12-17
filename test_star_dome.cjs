@@ -30,11 +30,10 @@ function environment(reduce = false, hasCanvas = true) {
   const root = element();
   root.children = { '.dome-field': field, '[data-dome-home]': element(), '.dome-visible': {} };
   const modal = element();
-  const intro = element();
   const preference = { ...element(), matches: reduce };
   const document = {
     hidden: false, addEventListener() {}, removeEventListener() {},
-    getElementById: () => intro, body: { append() {} },
+    getElementById: () => null, body: { append() {} },
     createElement() {
       const dialog = element();
       dialog.children = { canvas: element(), button: element(), '.flight-caption p': caption };
